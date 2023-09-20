@@ -10,15 +10,19 @@
 #include <QMessageBox>
 #include <QMetaType>
 #include <QPluginLoader>
+#include <QNetworkInterface>
 
-#include "other/version.h"
+#include "version.h"
 
 #include <QDebug>
 
-#define CANTESTTOOL_VERSION "CAN测试工具 V" PRODUCT_VERSION_STR "" VERSION_TIP
-#define CANTESTTOOL_SETUP 	"CAN_TestTool-Setup"
+#define INIT_INTERFACE(mInterface, name)    \
+    mInterface(qobject_cast<typeof(mInterface)>(loadPlugin(name)))
+#define LOAD_INTERFACE(mInterface, name)    \
+    mInterface = qobject_cast<typeof(mInterface)>(loadPlugin(name))
 
-#define CETCAN_TESTTOOL_DIR "C:/Users/Administrator/Desktop/CETCAN-TT-DIR"
+#define CETCANTESTTOOL_VERSION  "CAN测试工具 V" APP_VERSION " " TIP_VERSION
+#define CETCANTESTTOOL_DIR      "CETCAN-TT-DIR"
 
 #define SEND_FRAME_NUM "  发送帧数："
 #define RECV_FRAME_NUM "  接收帧数："
@@ -172,19 +176,18 @@ static bool isTrigger(QMap<QString, QList<SEND_DATA_T>> &trigmap,
 
 MainWindow::MainWindow(QWidget *parent) :
     QMainWindow(parent),
-    ui(new Ui::MainWindow),
-    m_cetLicIface(nullptr),
-    m_cetUpIface(nullptr),
-    m_indexCount(0),
-    m_recvFrameCount(0),
-    m_sendFrameCount(0),
-    m_filtermode(0)
+    ui(new Ui::MainWindow)
+    , INIT_INTERFACE(m_cetLogManagerInterface, "CetLogManagerPlugin.dll")
+    , m_indexCount(0)
+    , m_recvFrameCount(0)
+    , m_sendFrameCount(0)
+    , m_filtermode(0)
 {
     ui->setupUi(this);
     ui->DLCLineEdit->setEnabled(false);
     
     this->setWindowFlags(windowFlags() & ~Qt::WindowMaximizeButtonHint);
-    this->setWindowTitle(tr(CANTESTTOOL_VERSION));
+    this->setWindowTitle(tr(CETCANTESTTOOL_VERSION));
 
     recvThread = new RecvThread();
     sendThread = new SendThread();
@@ -266,7 +269,7 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(ui->sendDataButton, &QPushButton::clicked, this, &MainWindow::slotSendDataButton);
     connect(ui->baudrateComboBox, SIGNAL(activated(int)), this, SLOT(slotBaudrateIndex(int)));
 
-    initDllPlugin();
+    initFeaturesPlugin();
     //ui->licenseMenu->menuAction()->setVisible(false);
 }
 
@@ -276,17 +279,19 @@ MainWindow::~MainWindow()
     delete sendThread;
     delete filterDlg;
     delete triggerDlg;
-    delete m_cetLicIface;
-	delete m_cetUpIface;
+    delete m_cetLogManagerInterface;
+    delete m_cetLicenseInterface;
+    delete m_cetUpdateInterface;
+    delete m_cetProgressInterface;
     delete sendNumLabel;
     delete recvNumLabel;
     delete ui;
 }
 
-QObject *MainWindow::loadDllPlugin(const QString &dllname)
+QObject *MainWindow::loadPlugin(const QString &dllname)
 {
     QObject *plugin = nullptr;
-    QDir pluginsDir("D:/CetToolLibs/plugins");
+    QDir pluginsDir("D:/Program Files (x86)/CetXiyuan/CetToolLibs/plugins");
 
     if (pluginsDir.isEmpty()) {
         pluginsDir.setPath("./plugins");
@@ -307,44 +312,49 @@ QObject *MainWindow::loadDllPlugin(const QString &dllname)
     return plugin;
 }
 
-void MainWindow::initDllPlugin()
+void MainWindow::initFeaturesPlugin()
 {
-    QFileInfo fileInfo("./change.log");
-    if (fileInfo.size() < 64) {
-        QFile file("./change.log");
-        file.open(QIODevice::WriteOnly | QIODevice::Text);
-        QString details;
-        details.append("/***********************************************************************************************\n");
-        details.append(tr("* 项目名称：%1\n").arg(QString(CANTESTTOOL_SETUP).split('-').first()));
-        details.append("* 项目简介：CAN测试应用程序\n");
-        details.append("* 创建日期：2022.05.11\n");
-        details.append("* 创建人员：郑建宇(CetXiyuan)\n");
-        details.append("* 版权说明：本程序仅为个人兴趣开发，有需要者可以免费使用，但是请不要在网络上进行恶意传播\n");
-        details.append("***********************************************************************************************/\n\n");
+    ui->logManagerMenu->addAction(tr("控制"), this, [=]() {
+            m_cetLogManagerInterface->show();
+        });
 
-        file.seek(0);
-        file.write(details.toUtf8());
-        file.close();
-    }
-
-    m_cetLicIface = qobject_cast<CetLicenseInterface *>(loadDllPlugin("CetLicensePlugin.dll"));
-    if (!m_cetLicIface) {
+    LOAD_INTERFACE(m_cetLicenseInterface, "CetLicensePlugin.dll");
+    if (!m_cetLicenseInterface) {
         QMessageBox::warning(this, tr("警告"), tr("缺少 CetLicensePlugin.dll 库\t"));
     }
+    if (!m_cetLicenseInterface || CetLicenseInterface::ACTIVATE_OK
+            != m_cetLicenseInterface->activate(PRODUCT_NAME)) {
+        this->centralWidget()->setEnabled(false);
 
-    m_cetUpIface = qobject_cast<CetUpdateInterface *>(loadDllPlugin("CetUpdatePlugin.dll"));
-    if (!m_cetUpIface) {
+        QString expireInfo = tr(" [ 已到期 (%1) (%2) ]").arg(PRODUCT_NAME, 
+            m_cetLicenseInterface? m_cetLicenseInterface->solidKey() : "");
+        this->setWindowTitle(windowTitle().append(expireInfo));
+        this->centralWidget()->setStatusTip(tr("%1 请激活后使用！").arg(expireInfo));
+    }
+    ui->licenseMenu->addAction(tr("激活"), this, [=]() {
+        if (m_cetLicenseInterface) {
+            int result = m_cetLicenseInterface->execResult();
+            if (CetLicenseInterface::ACTIVATE_OK == result) {
+                this->setWindowTitle(tr(CETCANTESTTOOL_VERSION));
+                this->centralWidget()->setEnabled(true);
+            }
+
+            if (CetLicenseInterface::ACTIVATE_CANCEL != result) {
+                QMessageBox::information(this, tr("通知"), 
+                    m_cetLicenseInterface->resultString() + "\t", QMessageBox::Ok);
+            }
+        }
+    });
+
+    LOAD_INTERFACE(m_cetUpdateInterface, "CetUpdatePlugin.dll");
+    if (!m_cetUpdateInterface) {
         QMessageBox::warning(this, tr("警告"), tr("缺少 CetUpdatePlugin.dll 库\t"));
     }
+    if (m_cetUpdateInterface) {
+        m_cetUpdateInterface->checkUpdate(APP_NAME, APP_VERSION, QCoreApplication::quit);
+    }
 
-    if (!m_cetLicIface || CetLicenseInterface::ACTIVATE_OK != m_cetLicIface->activate(PRODUCT_NAME)) {
-        this->centralWidget()->setEnabled(false);
-        this->setWindowTitle(windowTitle().append(tr(" [已到期]")));
-    }
-    
-    if (m_cetUpIface) {
-        m_cetUpIface->checkUpdate(CANTESTTOOL_SETUP, CET_VERSION, QCoreApplication::quit);
-    }
+    LOAD_INTERFACE(m_cetProgressInterface, "CetProgressPlugin.dll");
 }
 
 
@@ -446,18 +456,18 @@ void MainWindow::setInfoViewHeader()
 
 void MainWindow::slotActivateDialog()
 {
-    if (!m_cetLicIface)
+    if (!m_cetLicenseInterface)
         return;
     
-    m_cetLicIface->exec();
-    int result = m_cetLicIface->result();
+    int result = m_cetLicenseInterface->execResult();
     if (CetLicenseInterface::ACTIVATE_OK == result) {
         this->centralWidget()->setEnabled(true);
-        this->setWindowTitle(tr(CANTESTTOOL_VERSION));
+        this->setWindowTitle(tr(CETCANTESTTOOL_VERSION));
     }
 
-    if (CetLicenseInterface::ACTIVATE_NONE != result) {
-        QMessageBox::information(this, tr("通知"), m_cetLicIface->message() + "\t", QMessageBox::Ok);
+    if (CetLicenseInterface::ACTIVATE_CANCEL != result) {
+        QMessageBox::information(this, tr("通知"), 
+            m_cetLicenseInterface->resultString() + "\t", QMessageBox::Ok);
     }
 }
 
@@ -720,7 +730,7 @@ void MainWindow::slotSaveLogButton()
 {
     QString strtime = QDateTime::currentDateTime().toString("yyyy-MM-dd hh-mm-ss");
     QString filePath = QFileDialog::getSaveFileName(this, tr("另存为"), 
-        tr("%1/CAN-LOG-%2.txt").arg(CETCAN_TESTTOOL_DIR, strtime), 
+        tr("%1/CAN-LOG-%2.txt").arg(CETCANTESTTOOL_DIR, strtime), 
         "文本文件 (*.txt);;所有文件 (*.*)");
     if (!filePath.isEmpty()) {
         QFile file(filePath);

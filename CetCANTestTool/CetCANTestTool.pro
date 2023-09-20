@@ -4,11 +4,11 @@
 #
 #-------------------------------------------------
 
-QT       += core gui
+QT       += core gui network
 
 greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 
-TARGET = CAN_TestTool
+TARGET = CetCANTestTool
 TEMPLATE = app
 
 # The following define makes your compiler emit warnings if you use
@@ -24,8 +24,8 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 
 SOURCES += main.cpp
-HEADERS += other/version.h
-RC_FILE += other/cetapp.rc
+HEADERS += version.h
+RC_FILE += app.rc
 
 INCLUDEPATH += \
 	$$PWD/includes \

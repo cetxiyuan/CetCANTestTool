@@ -10,7 +10,7 @@
 /* 版本号定义 */
 #define VER_MAJOR               2   /* 主版本号 */
 #define VER_MINOR               1   /* 次版本号 */
-#define VER_MICRO               0   /* 小版本号 */
+#define VER_MICRO               1   /* 小版本号 */
 
 /* 版本宏定义 */
 #define VERSION_CHECK(major, minor, micro)  ((major<<16)|(minor<<8)|(micro<<0))
@@ -18,7 +18,7 @@
 #define __STR(var)   #var
 
 /* 正式版发布日期 */
-#define RELEASE_DATE            "(2023-10-27)"
+#define RELEASE_DATE            "(2024-01-30)"
 
 /* 补丁包号(月+日+序号) */
 #define PATCH_PACKET            "8211"
@@ -52,7 +52,7 @@
 #define ORIGINAL_NAME           APP_NAME ".exe"
 
 /* 产品名称 */
-#define PRODUCT_NAME            APP_NAME "200"
+#define PRODUCT_NAME            APP_NAME "210"
 
 /* 域名 */
 #define ORGANIZATION_DOMAIN     "https://www.cetxiyuan.com/"

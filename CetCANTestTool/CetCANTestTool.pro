@@ -40,4 +40,4 @@ include ($$PWD/mainwindow/mainwindow.pri)
 include ($$PWD/thread/thread.pri)
 include ($$PWD/trigger/trigger.pri)
 
-win32: LIBS += -L$$PWD/libs -lControlCAN -lProductWizard
+win32: LIBS += -L$$PWD/libs -lControlCAN -lCetProductWizard

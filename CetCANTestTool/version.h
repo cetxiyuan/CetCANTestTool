@@ -10,7 +10,7 @@
 /* 版本号定义 */
 #define VER_MAJOR               2   /* 主版本号 */
 #define VER_MINOR               5   /* 次版本号 */
-#define VER_MICRO               0   /* 小版本号 */
+#define VER_MICRO               1   /* 小版本号 */
 
 /* 版本宏定义 */
 #define VERSION_CHECK(major, minor, micro)  ((major<<16)|(minor<<8)|(micro<<0))
@@ -23,7 +23,7 @@
     CCTT220：CetCANTestTool 220
     EE28：E(24年, A-20年)E(5月，A-1月)28(13日，18-5(月)=13)
 */
-#define RELEASE_DATE            "(CXYQK599.CCTT250.EF26)" // "(2024-06-17)"
+#define RELEASE_DATE            "(CXYQK599.CCTT250.EG25)" // "(2024-07-18)"
 
 /* 补丁包号(月+日+序号) */
 #define PATCH_PACKET            "6201"

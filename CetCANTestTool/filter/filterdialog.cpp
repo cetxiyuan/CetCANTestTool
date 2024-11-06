@@ -92,7 +92,7 @@ void FilterDialog::slotAdditionButton()
     QTableWidgetItem *highItem = new QTableWidgetItem(highHex.toUpper());
     QTableWidgetItem *remarkItem = new QTableWidgetItem("");
     QTableWidgetItem *delItem = new QTableWidgetItem("[Del]");
-    delItem->setTextColor(Qt::blue);
+    delItem->setForeground(Qt::blue);
 
     m_temprow = endrow + 1;
     ui->filterTableWidget->setRowCount(m_temprow);
@@ -174,7 +174,7 @@ void FilterDialog::slotImportButton()
                 ui->filterTableWidget->setItem(row, col, new QTableWidgetItem(cell));
             }
             QTableWidgetItem *delItem = new QTableWidgetItem("[Del]");
-            delItem->setTextColor(Qt::blue);
+            delItem->setForeground(Qt::blue);
             ui->filterTableWidget->setItem(row, 3, delItem);
             ui->filterTableWidget->setCurrentCell(row, 2);
         }

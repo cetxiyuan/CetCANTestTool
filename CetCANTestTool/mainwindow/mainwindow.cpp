@@ -11,6 +11,7 @@
 #include <QMetaType>
 #include <QPluginLoader>
 #include <QNetworkInterface>
+#include <QKeyEvent>
 #include <QTextCodec>
 
 #include "version.h"
@@ -370,9 +371,9 @@ void MainWindow::insertInfoViewCanInfo(bool isSend, const VCI_CAN_OBJ *info)
     QString datahex = "";
 
     m_indexCount = m_sendFrameCount + m_recvFrameCount;
-    index.sprintf("%07u", m_indexCount);
-    frameid.sprintf("0x%08x", info->ID);
-    datalen.sprintf("%d", info->DataLen);
+    index.asprintf("%07u", m_indexCount);
+    frameid.asprintf("0x%08x", info->ID);
+    datalen.asprintf("%d", info->DataLen);
     
     if (ui->timeComboBox->currentIndex()) {
         time = timeStampToTimeStr(info->TimeStamp);

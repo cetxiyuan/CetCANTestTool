@@ -10,19 +10,21 @@ QT_BEGIN_NAMESPACE
 
 #ifndef QT_STATIC
     #if defined(BUILD_PRODUCTWIZARD_LIB)
-    #define CANBUSDEVICE_EXPORT Q_DECL_EXPORT
+    #define PRODUCTWIZARD_EXPORT Q_DECL_EXPORT
     #else
-    #define CANBUSDEVICE_EXPORT Q_DECL_IMPORT
+    #define PRODUCTWIZARD_EXPORT Q_DECL_IMPORT
     #endif
 #else
-    #define CANBUSDEVICE_EXPORT
+    #define PRODUCTWIZARD_EXPORT
 #endif
 
 namespace Ui {
 class ProductWizard;
 }
 
-class CANBUSDEVICE_EXPORT ProductWizard : public QDialog
+class Reward;
+
+class PRODUCTWIZARD_EXPORT ProductWizard : public QDialog
 {
     Q_OBJECT
 
@@ -48,8 +50,9 @@ private:
         ItemMember() : checkBox(nullptr), objects()    { }
         QCheckBox *checkBox;
         QList<QObject *> objects;
-        int isActions : 1;
-        int isWidgets : 1;
+        int isActions       : 1;
+        int isWidgets       : 1;
+        int isDisplayable   : 1;
     };
     static void addItem_helper(bool displayable, const QString &text, struct ItemMember &item);
 
@@ -65,10 +68,15 @@ private slots:
 
     void on_fullFuncRadioButton_clicked();
 
+    void on_fullFuncPasswordLineEdit_textChanged(const QString &arg1);
+
+    void on_selectAllCheckBox_stateChanged(int arg1);
+
 private:
     Ui::ProductWizard *ui;
     QSettings *const m_settings;
-    static QGridLayout *m_layout;
+    Reward *const m_reward;
+    static QGridLayout *m_gridLayout;
     static QList<struct ItemMember> m_items;
 };
 

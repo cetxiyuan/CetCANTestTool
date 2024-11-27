@@ -11,7 +11,7 @@
 /* 版本号定义 */
 #define VER_MAJOR               2   /* 主版本号 */
 #define VER_MINOR               6   /* 次版本号 */
-#define VER_MICRO               1   /* 小版本号 */
+#define VER_MICRO               2   /* 小版本号 */
 
 /* 正式版发布日期 
  * (CXYQK5152.CCTT260.EB17) 的含义：
@@ -19,7 +19,7 @@
     CCTT260: CetCANTestTool 260
     EB17: E(24年, A-20年)B(11月 A-10月 B-11月 C-12月)17(06日 17-11(月)=06)
 */
-#define RELEASE_DATE            "(CXYQK5152.CCTT260.EB27)" // "(2024-11-15)"
+#define RELEASE_DATE            "(CXYQK5152.CCTT260.EB38)" // "(2024-11-27)"
 
 /* 补丁包号(月+日+序号) */
 #define PATCH_PACKET            "9201"

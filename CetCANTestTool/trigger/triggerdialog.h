@@ -1,7 +1,6 @@
 #ifndef TRIGGERDIALOG_H
 #define TRIGGERDIALOG_H
 
-#include "ControlCAN.h"
 #include "sendthread.h"
 
 #include <QDialog>

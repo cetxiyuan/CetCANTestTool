@@ -1,5 +1,6 @@
 #include "triggerdialog.h"
 #include "ui_triggerdialog.h"
+#include "ControlCAN.h"
 
 #include <QDir>
 #include <QFile>

@@ -2,7 +2,7 @@
 ; 有关创建 Inno Setup 脚本文件的详细资料请查阅帮助文档！
 
 #define MyAppName "CetCANTestTool"
-#define MyAppVersion "2.7.0"
+#define MyAppVersion "2.7.1"
 #define MyAppPublisher "cetxiyuan"
 #define MyAppURL "http://www.cetxiyuan.com/"
 #define MyAppExeName "CetCANTestTool.exe"

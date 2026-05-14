@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CetCANTestTool 软件架构和功能模块说明</title>
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #1e2a3e;
+  background: #fafafa;
+}
+.page-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: #ffffff;
+  min-height: 100vh;
+  padding: 48px 56px 72px;
+  position: relative;
+}
+@media (max-width: 700px) {
+  .page-wrapper { padding: 24px 16px 56px; }
+}
+
+/* ── Copy-all button ── */
+.copy-all-btn {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  background: #0969da;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  z-index: 999;
+  transition: background 0.15s;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+}
+.copy-all-btn:hover { background: #0757ba; }
+.copy-all-btn.copied { background: #1a7f37; }
+@media (max-width: 700px) {
+  .copy-all-btn { top: 10px; right: 10px; padding: 5px 12px; font-size: 12px; }
+}
+
+/* ── Toast ── */
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a7f37;
+  color: #fff;
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 9999;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
+
+/* ── Typography ── */
+#doc-content h1 {
+  font-size: 1.9em;
+  font-weight: 700;
+  color: #0d1b2e;
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e2e8f0;
+}
+#doc-content h2 {
+  font-size: 1.4em;
+  font-weight: 600;
+  color: #1e2a3e;
+  margin: 40px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+#doc-content h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  color: #2d3a4e;
+  margin: 28px 0 10px;
+}
+#doc-content h4 {
+  font-size: 1.0em;
+  font-weight: 600;
+  color: #3b4a5e;
+  margin: 20px 0 8px;
+}
+#doc-content p {
+  margin: 0 0 14px;
+  color: #3b3f46;
+}
+#doc-content ul, #doc-content ol {
+  margin: 0 0 14px 1.6em;
+  color: #3b3f46;
+}
+#doc-content li { margin-bottom: 4px; }
+#doc-content blockquote {
+  margin: 16px 0;
+  padding: 10px 18px;
+  background: #f6f8fa;
+  border-left: 4px solid #0969da;
+  border-radius: 0 6px 6px 0;
+  color: #4a5568;
+  font-size: 0.95em;
+}
+#doc-content blockquote p { margin: 0; }
+#doc-content hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 32px 0;
+}
+#doc-content strong { color: #0d1b2e; }
+#doc-content a { color: #0969da; text-decoration: none; }
+#doc-content a:hover { text-decoration: underline; }
+
+/* ── Inline code ── */
+#doc-content code:not(pre code) {
+  background: #f0f4f8 !important;
+  color: #c7254e !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+}
+
+/* ── Code blocks ── */
+#doc-content pre {
+  position: relative;
+  margin: 16px 0 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+#doc-content pre code {
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+  font-size: 0.875em;
+  line-height: 1.65;
+  padding: 18px 20px !important;
+  display: block;
+  color: #abb2bf;   /* default for unrecognized languages */
+}
+
+/* ── Per-block copy button ── */
+.code-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  background: rgba(255,255,255,0.12);
+  color: #cdd6f4;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  z-index: 10;
+}
+.code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+.code-copy-btn.copied { background: rgba(26,127,55,0.7); color: #fff; border-color: transparent; }
+
+/* ── Tables ── */
+#doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 20px;
+  font-size: 0.92em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+#doc-content th {
+  background: #f6f8fa;
+  color: #1e2a3e;
+  font-weight: 600;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+}
+#doc-content td {
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  color: #3b3f46;
+  vertical-align: top;
+}
+#doc-content tr:nth-child(even) td { background: #f9fafb; }
+
+/* ── Footer ── */
+.doc-footer {
+  margin-top: 56px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  color: #8a9ab0;
+}
+</style>
+</head>
+<body>
+<button class="copy-all-btn" id="copyAllBtn" onclick="copyAll()">Copy</button>
+<div id="toast"></div>
+<div class="page-wrapper">
+  <div id="doc-content">
+<h1 id="cetcantesttool">CetCANTestTool 软件架构和功能模块说明</h1>
+<blockquote>
+<p>作者：CetXiyuan<br />
+版本：V3.3.1<br />
+基础框架：Qt 5.15.2 (MinGW, 32-bit) / Windows<br />
+更新日期：2026-05-11</p>
+</blockquote>
+<hr />
+<h2 id="_1">一、项目定位</h2>
+<p>CetCANTestTool 是一款面向嵌入式开发工程师的 <strong>CAN 总线报文收发与分析工具</strong>，基于周立功 USBCAN 系列适配器（USBCAN-I+、USBCAN-II+、USBCAN2A、USBCAN_E_U、USBCAN_2E_U）与 ControlCAN 驱动库开发。支持 CAN 报文实时接收/过滤/触发自动回复/日志导出等核心功能，并通过插件机制集成授权、在线升级、日志管理等扩展能力。</p>
+<hr />
+<h2 id="_2">二、整体架构</h2>
+<div><pre><span></span><code>┌─────────────────────────────────────────────────────────────┐
+│                        CetCANTestTool.exe                    │
+│                                                             │
+│  ┌─────────────┐   ┌──────────────┐   ┌─────────────────┐  │
+│  │ MainWindow  │   │  FilterDialog│   │  TriggerDialog  │  │
+│  │  (主窗口)   │◄──│  (过滤配置)  │   │  (触发配置)     │  │
+│  └──────┬──────┘   └──────────────┘   └─────────────────┘  │
+│         │                                                   │
+│  ┌──────▼──────┐   ┌──────────────┐                        │
+│  │  RecvThread │   │  SendThread  │                        │
+│  │  (接收线程) │   │  (发送线程)  │                        │
+│  └──────┬──────┘   └──────┬───────┘                        │
+│         │                 │                                 │
+└─────────┼─────────────────┼─────────────────────────────────┘
+          │                 │
+┌─────────▼─────────────────▼─────────────────────────────────┐
+│              ControlCAN.dll (周立功驱动库)                    │
+│   VCI_OpenDevice / VCI_InitCAN / VCI_StartCAN               │
+│   VCI_Receive / VCI_Transmit / VCI_CloseDevice              │
+└─────────────────────────────────────────────────────────────┘
+
+插件加载路径（优先）: D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/
+备用路径:           ./plugins/
+┌─────────────────────────────────────────────────────────────┐
+│  CetLogManagerPlugin.dll   │  CetLicensePlugin.dll          │
+│  CetUpdatePlugin.dll       │  CetProgressPlugin.dll         │
+└─────────────────────────────────────────────────────────────┘
+</code></pre></div>
+
+<hr />
+<h2 id="_3">三、功能模块详解</h2>
+<h3 id="31-mainwindow">3.1 主窗口模块（mainwindow/）</h3>
+<p><strong>核心类：</strong> <code>MainWindow : QMainWindow</code></p>
+<p>主窗口是整个软件的控制中心，负责 UI 交互、设备生命周期管理、报文展示与业务逻辑调度。</p>
+<h4 id="_4">设备连接流程</h4>
+<div><pre><span></span><code>UI: 连接按钮点击
+  → slotConnectButton()
+      → VCI_OpenDevice(devtype, device, channel)
+      → VCI_InitCAN(devtype, device, channel, &amp;config)
+          config.Timing0/Timing1 由波特率下拉框索引映射（g_tim0/g_tim1 查找表）
+      → slotStartCANButton()
+          → VCI_StartCAN()
+          → recvThread-&gt;start(HighestPriority)
+          → sendThread-&gt;start(NormalPriority)
+
+UI: 断开按钮点击
+  → VCI_CloseDevice()
+  → recvThread-&gt;quit()
+  → sendThread-&gt;quit()
+</code></pre></div>
+
+<h4 id="timing">波特率与 Timing 寄存器映射</h4>
+<table>
+<thead>
+<tr>
+<th>波特率</th>
+<th>Timing0</th>
+<th>Timing1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1000 Kbps</td>
+<td>0x00</td>
+<td>0x14</td>
+</tr>
+<tr>
+<td>800 Kbps</td>
+<td>0x00</td>
+<td>0x16</td>
+</tr>
+<tr>
+<td>500 Kbps</td>
+<td>0x00</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>250 Kbps</td>
+<td>0x01</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>125 Kbps</td>
+<td>0x03</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>100 Kbps</td>
+<td>0x04</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>50 Kbps</td>
+<td>0x09</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>20 Kbps</td>
+<td>0x18</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>10 Kbps</td>
+<td>0x31</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>5 Kbps</td>
+<td>0xBF</td>
+<td>0xFF</td>
+</tr>
+</tbody>
+</table>
+<h4 id="qstandarditemmodel-10000000">报文显示表格（QStandardItemModel，最多 10,000,000 行自动清空）</h4>
+<table>
+<thead>
+<tr>
+<th>列名</th>
+<th>宽度(px)</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>序号</td>
+<td>70</td>
+<td>7位十进制计数</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>160</td>
+<td>系统时间 或 硬件TimeStamp（可切换）</td>
+</tr>
+<tr>
+<td>方向</td>
+<td>40</td>
+<td>发送 / 接收</td>
+</tr>
+<tr>
+<td>帧ID</td>
+<td>80</td>
+<td>十六进制，支持大/小写切换</td>
+</tr>
+<tr>
+<td>帧类型</td>
+<td>50</td>
+<td>标准帧 / 扩展帧</td>
+</tr>
+<tr>
+<td>帧格式</td>
+<td>50</td>
+<td>数据帧 / 远程帧</td>
+</tr>
+<tr>
+<td>长度</td>
+<td>40</td>
+<td>DLC (0-8)</td>
+</tr>
+<tr>
+<td>数据(十六进制)</td>
+<td>160</td>
+<td>空格分隔字节</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_5">数据接收处理流程</h4>
+<div><pre><span></span><code>slotRecvDataHandle(info[], recvlen)
+  for each frame:
+    if filtermode == 1: 丢弃在范围内的帧（黑名单过滤）
+    if filtermode == 2: 丢弃不在范围内的帧（白名单过滤）
+    m_recvFrameCount++
+    insertInfoViewCanInfo(false, frame)
+    if triggermode &gt; 0:
+      isTrigger(trigmap, frame, sendlist)
+        匹配优先级: allkey &gt; idkey &gt; contentkey &gt; typeformatkey
+        if 匹配: sendThread-&gt;addSendData(每条触发数据)
+    if indexCount &gt; 10,000,000: 自动清空表格
+</code></pre></div>
+
+<h4 id="_6">快捷键</h4>
+<ul>
+<li><strong>Ctrl+C</strong>：复制表格选中行（多行以 <code>\n</code> 分隔，同行列间以 <code>\t</code> 分隔）</li>
+</ul>
+<hr />
+<h3 id="32-threadrecvthread">3.2 接收线程模块（thread/recvthread）</h3>
+<p><strong>核心类：</strong> <code>RecvThread : QThread</code></p>
+<ul>
+<li>以 <code>QThread::HighestPriority</code> 运行，循环调用 <code>VCI_Receive()</code> 轮询报文</li>
+<li><code>m_throwrecvsignal</code>（volatile bool）控制是否向主线程发信号</li>
+<li>硬件级过滤参数（AccCode/AccMask）由 <code>setFilterParam()</code> 设置，在驱动层过滤</li>
+</ul>
+<p><strong>信号：</strong></p>
+<div><pre><span></span><code><span class="n">signalRecvData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="o">*</span><span class="n">info</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">recvlen</span><span class="p">)</span>
+<span class="c1">// 连接到 MainWindow::slotRecvDataHandle，跨线程传递</span>
+<span class="c1">// VCI_CAN_OBJ 已通过 qRegisterMetaType 注册为 Qt 元类型</span>
+</code></pre></div>
+
+<hr />
+<h3 id="33-threadsendthread">3.3 发送线程模块（thread/sendthread）</h3>
+<p><strong>核心类：</strong> <code>SendThread : QThread</code></p>
+<ul>
+<li>以 <code>QThread::NormalPriority</code> 运行</li>
+<li>通过 <code>QMutex</code> 保护发送队列 <code>m_sendlist</code></li>
+<li>支持批量发送（<code>sendnum</code> 帧）和发送间隔控制（<code>intervalms</code> 毫秒）</li>
+</ul>
+<p><strong>关键结构：</strong></p>
+<div><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">SEND_DATA_T</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="n">can</span><span class="p">;</span><span class="w">    </span><span class="c1">// CAN 帧内容（ID、数据、标志位）</span>
+<span class="w">    </span><span class="n">ULONG</span><span class="w"> </span><span class="n">sendnum</span><span class="p">;</span><span class="w">      </span><span class="c1">// 发送帧总数</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">intervalms</span><span class="p">;</span><span class="w">     </span><span class="c1">// 每帧间隔(ms)，0 表示连续发送</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<p><strong>信号：</strong></p>
+<div><pre><span></span><code><span class="n">signalSendData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="o">&amp;</span><span class="n">info</span><span class="p">)</span><span class="w">   </span><span class="c1">// 发送完成通知，用于在表格中显示发送帧</span>
+<span class="n">signalMessage</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">message</span><span class="p">)</span><span class="w">      </span><span class="c1">// 错误消息，弹出对话框</span>
+</code></pre></div>
+
+<hr />
+<h3 id="34-filter">3.4 过滤模块（filter/）</h3>
+<p><strong>核心类：</strong> <code>FilterDialog : QDialog</code></p>
+<p>提供软件层 CAN ID 过滤（与硬件层 AccCode/AccMask 互补）：</p>
+<table>
+<thead>
+<tr>
+<th>过滤模式值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>不过滤（接收全部）</td>
+</tr>
+<tr>
+<td>1</td>
+<td>黑名单：丢弃指定 ID 范围内的帧</td>
+</tr>
+<tr>
+<td>2</td>
+<td>白名单：只接收指定 ID 范围内的帧</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>支持最多 <strong>100 条</strong> ID 范围规则（fromLow ~ toHigh）</li>
+<li>配置可导入/导出（CSV 格式）</li>
+</ul>
+<hr />
+<h3 id="35-trigger">3.5 触发模块（trigger/）</h3>
+<p><strong>核心类：</strong> <code>TriggerDialog : QDialog</code></p>
+<p>触发配置持久化路径：<code>./USER_FILE/triggerset.csv</code></p>
+<p>当接收到满足条件的 CAN 帧时，自动触发发送预设帧序列。</p>
+<p><strong>触发键（trigmap key）匹配优先级（由高到低）：</strong></p>
+<table>
+<thead>
+<tr>
+<th>键类型</th>
+<th>格式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>allkey</td>
+<td><code>frameid:framelen:frametype:frameformat:framecontent</code></td>
+<td>完整精确匹配</td>
+</tr>
+<tr>
+<td>idkey</td>
+<td><code>frameid:00:frametype:frameformat</code></td>
+<td>仅 ID + 类型匹配</td>
+</tr>
+<tr>
+<td>contentkey</td>
+<td><code>framelen:frametype:frameformat:framecontent</code></td>
+<td>数据内容匹配</td>
+</tr>
+<tr>
+<td>typeformatkey</td>
+<td><code>00:frametype:frameformat</code></td>
+<td>帧类型/格式匹配</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>注意</strong>：所有键值比较均忽略大小写（<code>Qt::CaseInsensitive</code>）</p>
+</blockquote>
+<hr />
+<h3 id="36-mainwindow">3.6 插件扩展模块（mainwindow/）</h3>
+<p>主窗口通过 <code>loadPlugin(dllName)</code> 使用 <code>QPluginLoader</code> 动态加载插件，优先从 <code>D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/</code> 加载，备选 <code>./plugins/</code>。</p>
+<table>
+<thead>
+<tr>
+<th>插件 DLL</th>
+<th>接口</th>
+<th>功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CetLogManagerPlugin.dll</code></td>
+<td><code>CetLogManagerInterface</code></td>
+<td>日志管理控制窗口（构造时加载）</td>
+</tr>
+<tr>
+<td><code>CetLicensePlugin.dll</code></td>
+<td><code>CetLicenseInterface</code></td>
+<td>产品授权激活（上电 10 秒后触发，之后按指数退避重试）</td>
+</tr>
+<tr>
+<td><code>CetUpdatePlugin.dll</code></td>
+<td><code>CetUpdateInterface</code></td>
+<td>在线版本检测，若有新版本可触发 <code>QCoreApplication::quit</code></td>
+</tr>
+<tr>
+<td><code>CetProgressPlugin.dll</code></td>
+<td><code>CetProgressInterface</code></td>
+<td>进度显示（可选，缺失不警告）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>授权检测机制：</strong></p>
+<ul>
+<li>启动 10 秒后首次静默激活</li>
+<li>每次激活失败，下次等待时间翻倍（30min → 60min → 120min ...）</li>
+<li>未激活时 <code>centralWidget</code> 整体禁用</li>
+</ul>
+<hr />
+<h3 id="37-versionh">3.7 版本管理（version.h）</h3>
+<div><pre><span></span><code>版本编码格式：(CXYQKXXX.CCTTnnn.YMD)
+  CXYQKXXX = CetXiyuan Qt Kernel + Qt版本（如 5152 = Qt 5.15.2）
+  CCTTnnn  = CetCANTestTool + 版本序号（如 330 = V3.3.0）
+  YMD      = 年月日编码（如 G512 = 2026年5月12日）
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>宏</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>IS_RELEASE_VERSION</code></td>
+<td>1=正式版，0=补丁版</td>
+</tr>
+<tr>
+<td><code>VER_MAJOR/MINOR/MICRO</code></td>
+<td>主/次/小版本号</td>
+</tr>
+<tr>
+<td><code>PATCH_PACKET</code></td>
+<td>补丁包号（仅补丁版追加）</td>
+</tr>
+<tr>
+<td><code>APP_VERSION</code></td>
+<td>最终版本字符串</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_7">四、核心数据流图</h2>
+<div><pre><span></span><code>┌──────────────────────────────────────────────────┐
+│                   接收链路                        │
+│                                                  │
+│  CAN总线                                         │
+│    │ VCI_Receive()                               │
+│    ▼                                             │
+│  RecvThread::run()                               │
+│    │ emit signalRecvData(info[], recvlen)         │
+│    ▼                                             │
+│  MainWindow::slotRecvDataHandle()                │
+│    ├─[软件过滤]─ isInRange() ──→ 丢弃/通过       │
+│    ├─[计数] m_recvFrameCount++                   │
+│    ├─[显示] insertInfoViewCanInfo(false, frame)  │
+│    └─[触发] isTrigger() ──→ SendThread::addSendData()
+│                                                  │
+└──────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────┐
+│                   发送链路                        │
+│                                                  │
+│  UI按钮点击 / 触发自动发送                        │
+│    │                                             │
+│    ▼                                             │
+│  MainWindow::slotSendDataButton()                │
+│  或 MainWindow::slotRecvDataHandle()[触发部分]   │
+│    │ sendThread-&gt;addSendData(&amp;send)              │
+│    ▼                                             │
+│  SendThread::run()                               │
+│    │ VCI_Transmit()                              │
+│    │ emit signalSendData(info)                   │
+│    ▼                                             │
+│  MainWindow::slotShowSendFrame()                 │
+│    └─[计数+显示] m_sendFrameCount++              │
+│                                                  │
+└──────────────────────────────────────────────────┘
+</code></pre></div>
+
+<hr />
+<h2 id="_8">五、支持的设备型号</h2>
+<p>当前代码（<code>#elif 1</code> 分支，其余型号已注释）启用的设备：</p>
+<table>
+<thead>
+<tr>
+<th>设备名称</th>
+<th>枚举值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VCI_USBCAN1(I+)</td>
+<td>VCI_USBCAN1</td>
+<td>USB CAN 单通道</td>
+</tr>
+<tr>
+<td>VCI_USBCAN2(II+)</td>
+<td>VCI_USBCAN2</td>
+<td>USB CAN 双通道</td>
+</tr>
+<tr>
+<td>VCI_USBCAN2A</td>
+<td>VCI_USBCAN2A</td>
+<td>USB CAN 2A 型</td>
+</tr>
+<tr>
+<td>VCI_USBCAN_E_U</td>
+<td>VCI_USBCAN_E_U</td>
+<td>USB CAN E 系列</td>
+</tr>
+<tr>
+<td>VCI_USBCAN_2E_U</td>
+<td>VCI_USBCAN_2E_U</td>
+<td>USB CAN 2E 系列</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="_9">六、日志导出</h2>
+<ul>
+<li>格式：Tab 分隔的纯文本（.txt）</li>
+<li>文件名默认：<code>CETCAN-TT-DIR/CAN-LOG-yyyy-MM-dd hh-mm-ss.txt</code></li>
+<li>实际保存路径由用户在文件对话框中选择</li>
+<li>包含表格全部 8 列数据</li>
+</ul>
+<hr />
+  </div>
+  <div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+<script>
+hljs.highlightAll();
+
+// Add per-block copy buttons
+document.querySelectorAll('#doc-content pre').forEach(function(pre) {
+  var btn = document.createElement('button');
+  btn.className = 'code-copy-btn';
+  btn.textContent = '📋 复制';
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code');
+    navigator.clipboard.writeText(code ? code.innerText : pre.innerText).then(function() {
+      btn.textContent = '✅ 已复制';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = '📋 复制';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+  pre.appendChild(btn);
+});
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(function() { t.style.display = 'none'; }, 2000);
+}
+
+function copyAll() {
+  var content = document.getElementById('doc-content');
+  // Walk text nodes, preserve structure
+  function extractText(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+    if (node.nodeName === 'BUTTON') return '';
+    if (node.nodeName === 'BR') return '\n';
+    var block = ['P','DIV','H1','H2','H3','H4','H5','H6','LI','TR','BLOCKQUOTE','PRE','HR'];
+    var parts = [];
+    node.childNodes.forEach(function(c) { parts.push(extractText(c)); });
+    var text = parts.join('');
+    if (block.indexOf(node.nodeName) !== -1) text = text.trimEnd() + '\n';
+    return text;
+  }
+  var text = extractText(content).replace(/\n{3,}/g, '\n\n').trim();
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.getElementById('copyAllBtn');
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    showToast('✅ 已复制全文');
+    setTimeout(function() {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

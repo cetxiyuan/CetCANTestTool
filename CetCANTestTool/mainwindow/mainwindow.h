@@ -51,7 +51,7 @@ public slots:
     void slotSendTextChanged(const QString &text);
 
 private:
-    QObject *loadPlugin(const QString &dllname);
+    QObject *loadPlugin(const QString &dllName, QString *errInfo = nullptr);
 
 signals:
     void signalActivate();

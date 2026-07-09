@@ -1,0 +1,29 @@
+CetCANTestTool-Setup/CetCANTestTool.iss
+  s_b029da7f10ad6d::t_6d671215ed86d0 5
+CetCANTestTool/CetCANTestTool.pro
+  s_8cc836efc26cfb::t_8fe76c92f9f323 35-36
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.10",
+  "base_commit_sha": "aff54fb3325b061e5e93904db2b9f4acfede46a0",
+  "prompts": {},
+  "sessions": {
+    "s_8cc836efc26cfb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "21097ebd-f0a6-4b05-aa1b-5f3cb8036e7d",
+        "model": "unknown"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    },
+    "s_b029da7f10ad6d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "31a13055-fc0f-4dc2-a8a9-d9fb4b3ac498",
+        "model": "deepseek-v4-pro"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

@@ -1,0 +1,88 @@
+README.md
+  s_22cfcebb2ed39f::t_d9d0fe83198ba5 13-14,18-21,27
+  s_22cfcebb2ed39f::t_2e33183c6af449 25
+docs/CetCANTestTool_维护者指南.md
+  s_22cfcebb2ed39f::t_ab61a95cc0455f 378
+  s_22cfcebb2ed39f::t_8a18385b194f06 245,248
+  s_22cfcebb2ed39f::t_79f995fb570323 3
+  s_22cfcebb2ed39f::t_62ac00a8251926 110-111
+  s_22cfcebb2ed39f::t_26a9ae1d93aecc 115
+  s_22cfcebb2ed39f::t_9ccf4742b966f6 198-199,203
+  s_22cfcebb2ed39f::t_0d75516093e908 377,379-380,390,394
+  s_22cfcebb2ed39f::t_434fcbba9d7e18 107
+  s_22cfcebb2ed39f::t_354703e8099c30 116
+  s_22cfcebb2ed39f::t_c53b7d34a34a77 358-370
+docs/CetCANTestTool_API参考.md
+  s_22cfcebb2ed39f::t_e87caf442faf46 273,287
+  s_22cfcebb2ed39f::t_e3967bafeb5ac3 3
+  s_22cfcebb2ed39f::t_b6776e86c8b4c8 12,29
+  s_22cfcebb2ed39f::t_0ed16505ff2660 338,345
+  s_22cfcebb2ed39f::t_6656612d489d2a 371
+  s_22cfcebb2ed39f::t_03e52e7a5a4249 290,292-325
+  s_22cfcebb2ed39f::t_4f656f1a9fe55c 19-24
+  s_22cfcebb2ed39f::t_a4a11371068f70 267
+  s_22cfcebb2ed39f::t_32423ca3ff6a10 415
+  s_22cfcebb2ed39f::t_5d0cfa84d70be7 217
+  s_22cfcebb2ed39f::t_57479432874977 14-16
+  s_22cfcebb2ed39f::t_964bdd59c72e3b 452-453
+  s_22cfcebb2ed39f::t_fe6bb094f94b15 488
+  s_22cfcebb2ed39f::t_48d3034c369d48 289,291
+  s_22cfcebb2ed39f::t_a2f4c75edc92db 448
+  s_22cfcebb2ed39f::t_500c11910d5534 25
+  s_22cfcebb2ed39f::t_e0a69c4dc7b10d 288
+docs/html/CetCANTestTool_API参考.html
+  s_22cfcebb2ed39f::t_3847c072d42714 1-395,397-715,717-783,785-854,856-1069,1112-1193,1195-1220,1222-1434,1436-1465,1467-1498,1500,1502-1512,1534,1561
+  s_22cfcebb2ed39f::t_fa9c7aff5d4105 1513-1533,1535-1560,1562-1564
+docs/CetCANTestTool_构建与运行指南.md
+  s_22cfcebb2ed39f::t_7a1d49e8b6b700 60-62
+  s_22cfcebb2ed39f::t_b880ce891accb3 334
+  s_22cfcebb2ed39f::t_922516a2a125e9 3
+  s_22cfcebb2ed39f::t_011c8f5d59d1dd 333
+docs/html/CetCANTestTool_维护者指南.html
+  s_22cfcebb2ed39f::t_3847c072d42714 1-319,321-331,337-340,342,354-374,376-392,394-395,397-398,400-401,403-410,412-443,448-449,451-452,455-462,465,468-483,485-529,531-541,543-550,552-557,559-697,700,703-706,709-751,754,756-758,760-775,795,822
+  s_22cfcebb2ed39f::t_948e922771442c 776-794,796-821,823-825
+docs/md2html.py
+  s_22cfcebb2ed39f::t_5bfb6d07fb85d2 23-26
+docs/CetCANTestTool_架构设计.md
+  s_22cfcebb2ed39f::t_aa6a91c9c61e04 158,160
+  s_22cfcebb2ed39f::t_0d4471ae5cf607 389,391-392
+  s_22cfcebb2ed39f::t_7d03a93a7d3e47 512-513
+  s_22cfcebb2ed39f::t_e4425e2eb10856 514
+  s_22cfcebb2ed39f::t_406e84526b0049 78
+  s_22cfcebb2ed39f::t_84adc790fa90e2 445
+  s_22cfcebb2ed39f::t_96e97ce6f74927 3,10-43,69,79-81,94,102,141-150,154-157,159,161-174,176-177,179-187,199,214,245,267-268,271,275,286-291,355-356,379,388,418,420,423-426,428,446-447,449,452-453,463-472,480-481,504
+  s_22cfcebb2ed39f::t_156e6a21b7c01d 505
+  s_22cfcebb2ed39f::t_c1209d719bac0b 497
+  s_22cfcebb2ed39f::t_0253a1ca01dadf 175,178
+  s_696f4b912a162d::t_38d4d1f78df2fb 448,498
+docs/html/CetCANTestTool_构建与运行指南.html
+  s_22cfcebb2ed39f::t_3847c072d42714 1-275,277-283,285-289,300-302,326-330,332-334,336-403,405-406,408,411,415,417-425,427-440,442-450,452-459,461-466,468-473,475-480,482-487,489-491,494-499,501-506,508-516,518-523,525-571,573-574,576-620,622-655,669,700,727
+  s_22cfcebb2ed39f::t_f39e02fe8a0bf0 668,670-699,701-726,728-730
+docs/html/CetCANTestTool_架构设计.html
+  s_22cfcebb2ed39f::t_3847c072d42714 1-228,230-267,280-344,346-371,373-386,388-453,455-523,526-547,549-562,564-569,572-593,595-612,614-622,625-642,644-688,690-722,746-750,768-835,839,842-861,863,865-868,870-943,945-963,965-975,977-1036,1040-1041,1045-1048,1050,1052,1058,1089,1116
+  s_22cfcebb2ed39f::t_bb5f423433d29e 1037-1039,1042-1044,1049,1051,1054,1057,1059-1088,1090-1115,1117-1119
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.14",
+  "base_commit_sha": "ade0870739fcd8a11210e851c8565c20514de65f",
+  "prompts": {},
+  "sessions": {
+    "s_22cfcebb2ed39f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a626dc2b-bc14-4991-a8dd-4b9c9b79a909",
+        "model": "deepseek-v4-pro"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    },
+    "s_696f4b912a162d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "009902a2-91c4-4268-9d83-72ea7da53bf6",
+        "model": "deepseek-v4-pro"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

@@ -7,10 +7,7 @@
 #include "filterdialog.h"
 #include "triggerdialog.h"
 
-#include "cetlogmanagerinterface.h"
-#include "cetlicenseinterface.h"
-#include "cetupdateinterface.h"
-#include "cetprogressinterface.h"
+#include "cettoolplugincontext.h"
 
 #include <QMainWindow>
 #include <QLabel>
@@ -27,7 +24,6 @@ class MainWindow : public QMainWindow
 public:
     explicit MainWindow(QWidget *parent = 0);
     ~MainWindow();
-	void initFeaturesPlugin();
     void insertInfoViewCanInfo(bool isSend, const VCI_CAN_OBJ *info);
     void setInfoViewHeader();
     void keyPressEvent(QKeyEvent *event);
@@ -50,22 +46,16 @@ public slots:
     void slotThreadMessage(const QString &message);
     void slotSendTextChanged(const QString &text);
 
-private:
-    QObject *loadPlugin(const QString &dllName, QString *errInfo = nullptr);
-
 signals:
     void signalActivate();
 
 private:
     Ui::MainWindow *ui;
-    CetLogManagerInterface *m_cetLogManagerInterface;
+    CetToolPluginContext *const m_toolPluginCtx;
     RecvThread *recvThread;
     SendThread *sendThread;
     FilterDialog *filterDlg;
     TriggerDialog *triggerDlg;
-    CetLicenseInterface *m_cetLicenseInterface;
-    CetUpdateInterface *m_cetUpdateInterface;
-    CetProgressInterface *m_cetProgressInterface;
 
     QStandardItemModel *m_model;
 

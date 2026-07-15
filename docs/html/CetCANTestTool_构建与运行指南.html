@@ -1,36 +1,292 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CetCANTestTool 构建与运行指南 - CetCANTestTool</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"><!-- --></script><script>hljs.highlightAll();</script><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#fafafa;color:#3b3f46;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.7}#doc-content{max-width:1000px;margin:0 auto;padding:40px 30px 60px;background:#fff}h1{font-size:2em;color:#1e2a3e;margin:.6em 0 .3em;padding-bottom:.3em;border-bottom:2px solid #e2e8f0}h2{font-size:1.5em;color:#1e2a3e;margin:1.2em 0 .4em;padding-bottom:.2em;border-bottom:1px solid #e2e8f0}h3{font-size:1.25em;color:#2c3e50;margin:1em 0 .3em}h4{font-size:1.1em;color:#34495e;margin:.8em 0 .2em}p{margin:.5em 0}blockquote{margin:1em 0;padding:.5em 1em;border-left:4px solid #5b9bd5;background:#f6f8fa;color:#555}hr{border:none;border-top:1px solid #e2e8f0;margin:1.5em 0}li{margin:.2em 0 .2em 1.5em}#doc-content code:not(pre code){background:#f0f4f8!important;color:#c7254e!important;padding:.1em .4em;border-radius:3px;font-size:.9em;font-family:Consolas,Menlo,Monaco,monospace}#doc-content pre code{color:#abb2bf;font-size:.9em;line-height:1.5}pre{margin:1em 0;border-radius:6px;overflow-x:auto}.code-block-wrapper{position:relative}.copy-btn{position:absolute;top:8px;right:8px;padding:4px 10px;font-size:.8em;background:rgba(255,255,255,.12);color:#abb2bf;border:1px solid rgba(255,255,255,.15);border-radius:4px;cursor:pointer;font-family:inherit}.copy-btn:hover{background:rgba(255,255,255,.22);color:#fff}.table-wrapper{overflow-x:auto;margin:1em 0}table{border-collapse:collapse;width:100%;font-size:.92em}th,td{padding:8px 12px;border:1px solid #e2e8f0;text-align:left}th{background:#f6f8fa;font-weight:600;color:#1e2a3e}tr:nth-child(even){background:#fafbfc}tr:hover{background:#f0f4f8}.copy-all-btn{display:inline-block;padding:8px 20px;font-size:.9em;background:#5b9bd5;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;margin-bottom:1em}.copy-all-btn:hover{background:#4a8bc5}.header-bar{display:flex;justify-content:flex-end;align-items:center}.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#2d2d2d;color:#fff;padding:10px 24px;border-radius:8px;font-size:.9em;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}.toast.show{opacity:1}.footer{text-align:center;color:#999;font-size:.85em;margin-top:40px;padding-top:20px;border-top:1px solid #e2e8f0}input[type=checkbox]{margin-right:.3em}@media(max-width:768px){#doc-content{padding:15px 10px}table{font-size:.8em}th,td{padding:4px 6px}}</style></head><body><div id="doc-content"><div class="header-bar"><button class="copy-all-btn" onclick="copyAll()">📄 Copy 全文</button></div><h1>CetCANTestTool 构建与运行指南</h1>
-<blockquote><p>版本: V3.4.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows</p></blockquote>
-<h2>1. 环境要求</h2>
-<div class="table-wrapper"><table>
-<tr><th>组件</th><th>版本/说明</th></tr>
-<tr><td><strong>操作系统</strong></td><td>Windows 7 / 10 / 11 (x86 或 x64)</td></tr>
-<tr><td><strong>Qt</strong></td><td>5.15.2 (MinGW 32-bit)</td></tr>
-<tr><td><strong>编译器</strong></td><td>MinGW 32-bit (Qt 自带)</td></tr>
-<tr><td><strong>构建系统</strong></td><td>qmake (Qt 自带) 或 CMake 3.x+</td></tr>
-<tr><td><strong>CAN 驱动</strong></td><td>周立功 USBCAN 驱动 (`ControlCAN.dll`)</td></tr>
-<tr><td><strong>Python</strong> (可选)</td><td>Python 3.x (用于辅助脚本, 非构建必需)</td></tr>
-</table></div>
-<h3>1.1 Qt 安装</h3>
-<p>从 Qt 官网或国内镜像下载 Qt 5.15.2（详细安装步骤见 <strong>附录A</strong>）：</p>
-<li>勾选 `MinGW 8.1.0 32-bit` 编译器组件</li>
-<li>勾选 `Qt 5.15.2` → `Sources` (可选)</li>
-<li>确保 `qmake` 和 `mingw32-make` 在系统 PATH 中</li>
-<div class="code-block-wrapper"><pre><code class="language-bash"># 验证安装
-qmake --version
-mingw32-make --version
-gcc --version</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>1.2 CAN 驱动安装</h3>
-<li>从周立功官网下载 USBCAN 驱动包</li>
-<li>安装后确保 `ControlCAN.dll` 和 `ControlCAN.lib` 位于 `libs/` 目录下</li>
-<li>或将其安装到系统目录（64 位 Windows 上为 `C:\Windows\SysWOW64\`，32 位 Windows 上为 `C:\Windows\System32\`）</li>
-<h2>2. 获取源代码</h2>
-<div class="code-block-wrapper"><pre><code class="language-bash"># Git 方式
-git clone &lt;repository-url&gt;
-cd CetCANTestTool
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CetCANTestTool 构建与运行指南</title>
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #1e2a3e;
+  background: #fafafa;
+}
+.page-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: #ffffff;
+  min-height: 100vh;
+  padding: 48px 56px 72px;
+  position: relative;
+}
+@media (max-width: 700px) {
+  .page-wrapper { padding: 24px 16px 56px; }
+}
 
-# 或直接复制已有源码目录到本地</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>2.1 目录结构</h3>
-<div class="code-block-wrapper"><pre><code>CetCANTestTool/
+/* ── Copy-all button ── */
+.copy-all-btn {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  background: #0969da;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  z-index: 999;
+  transition: background 0.15s;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+}
+.copy-all-btn:hover { background: #0757ba; }
+.copy-all-btn.copied { background: #1a7f37; }
+@media (max-width: 700px) {
+  .copy-all-btn { top: 10px; right: 10px; padding: 5px 12px; font-size: 12px; }
+}
+
+/* ── Toast ── */
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a7f37;
+  color: #fff;
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 9999;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
+
+/* ── Typography ── */
+#doc-content h1 {
+  font-size: 1.9em;
+  font-weight: 700;
+  color: #0d1b2e;
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e2e8f0;
+}
+#doc-content h2 {
+  font-size: 1.4em;
+  font-weight: 600;
+  color: #1e2a3e;
+  margin: 40px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+#doc-content h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  color: #2d3a4e;
+  margin: 28px 0 10px;
+}
+#doc-content h4 {
+  font-size: 1.0em;
+  font-weight: 600;
+  color: #3b4a5e;
+  margin: 20px 0 8px;
+}
+#doc-content p {
+  margin: 0 0 14px;
+  color: #3b3f46;
+}
+#doc-content ul, #doc-content ol {
+  margin: 0 0 14px 1.6em;
+  color: #3b3f46;
+}
+#doc-content li { margin-bottom: 4px; }
+#doc-content blockquote {
+  margin: 16px 0;
+  padding: 10px 18px;
+  background: #f6f8fa;
+  border-left: 4px solid #0969da;
+  border-radius: 0 6px 6px 0;
+  color: #4a5568;
+  font-size: 0.95em;
+}
+#doc-content blockquote p { margin: 0; }
+#doc-content hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 32px 0;
+}
+#doc-content strong { color: #0d1b2e; }
+#doc-content a { color: #0969da; text-decoration: none; }
+#doc-content a:hover { text-decoration: underline; }
+
+/* ── Inline code ── */
+#doc-content code:not(pre code) {
+  background: #f0f4f8 !important;
+  color: #c7254e !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+}
+
+/* ── Code blocks ── */
+#doc-content pre {
+  position: relative;
+  margin: 16px 0 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+#doc-content pre code {
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+  font-size: 0.875em;
+  line-height: 1.65;
+  padding: 18px 20px !important;
+  display: block;
+  color: #abb2bf;   /* default for unrecognized languages */
+}
+
+/* ── Per-block copy button ── */
+.code-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  background: rgba(255,255,255,0.12);
+  color: #cdd6f4;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  z-index: 10;
+}
+.code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+.code-copy-btn.copied { background: rgba(26,127,55,0.7); color: #fff; border-color: transparent; }
+
+/* ── Tables ── */
+#doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 20px;
+  font-size: 0.92em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+#doc-content th {
+  background: #f6f8fa;
+  color: #1e2a3e;
+  font-weight: 600;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+}
+#doc-content td {
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  color: #3b3f46;
+  vertical-align: top;
+}
+#doc-content tr:nth-child(even) td { background: #f9fafb; }
+
+/* ── Footer ── */
+.doc-footer {
+  margin-top: 56px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  color: #8a9ab0;
+}
+</style>
+</head>
+<body>
+<button class="copy-all-btn" id="copyAllBtn" onclick="copyAll()">Copy</button>
+<div id="toast"></div>
+<div class="page-wrapper">
+  <div id="doc-content">
+<h1 id="cetcantesttool">CetCANTestTool 构建与运行指南</h1>
+<blockquote>
+<p>版本: V3.5.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows</p>
+</blockquote>
+<h2 id="1">1. 环境要求</h2>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>版本/说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>操作系统</strong></td>
+<td>Windows 7 / 10 / 11 (x86 或 x64)</td>
+</tr>
+<tr>
+<td><strong>Qt</strong></td>
+<td>5.15.2 (MinGW 32-bit)</td>
+</tr>
+<tr>
+<td><strong>编译器</strong></td>
+<td>MinGW 32-bit (Qt 自带)</td>
+</tr>
+<tr>
+<td><strong>构建系统</strong></td>
+<td>qmake (Qt 自带) 或 CMake 3.x+</td>
+</tr>
+<tr>
+<td><strong>CAN 驱动</strong></td>
+<td>周立功 USBCAN 驱动 (<code>ControlCAN.dll</code>)</td>
+</tr>
+<tr>
+<td><strong>Python</strong> (可选)</td>
+<td>Python 3.x (用于辅助脚本, 非构建必需)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="11-qt">1.1 Qt 安装</h3>
+<p>从 Qt 官网或国内镜像下载 Qt 5.15.2（详细安装步骤见 <strong>附录A</strong>）：<br />
+- 勾选 <code>MinGW 8.1.0 32-bit</code> 编译器组件<br />
+- 勾选 <code>Qt 5.15.2</code> → <code>Sources</code> (可选)<br />
+- 确保 <code>qmake</code> 和 <code>mingw32-make</code> 在系统 PATH 中</p>
+<div><pre><span></span><code><span class="c1"># 验证安装</span>
+qmake<span class="w"> </span>--version
+mingw32-make<span class="w"> </span>--version
+gcc<span class="w"> </span>--version
+</code></pre></div>
+
+<h3 id="12-can">1.2 CAN 驱动安装</h3>
+<ol>
+<li>从周立功官网下载 USBCAN 驱动包</li>
+<li>安装后确保 <code>ControlCAN.dll</code> 和 <code>ControlCAN.lib</code> 位于 <code>libs/</code> 目录下</li>
+<li>或将其安装到系统目录（64 位 Windows 上为 <code>C:\Windows\SysWOW64\</code>，32 位 Windows 上为 <code>C:\Windows\System32\</code>）</li>
+</ol>
+<h2 id="2">2. 获取源代码</h2>
+<div><pre><span></span><code><span class="c1"># Git 方式</span>
+git<span class="w"> </span>clone<span class="w"> </span>&lt;repository-url&gt;
+<span class="nb">cd</span><span class="w"> </span>CetCANTestTool
+
+<span class="c1"># 或直接复制已有源码目录到本地</span>
+</code></pre></div>
+
+<h3 id="21">2.1 目录结构</h3>
+<div><pre><span></span><code>CetCANTestTool/
 ├── CetCANTestTool/          # 主项目目录
 │   ├── CetCANTestTool.pro   # qmake 项目文件
 │   ├── main.cpp             # 应用入口
@@ -41,7 +297,9 @@ cd CetCANTestTool
 │   │   ├── mainwindow.cpp
 │   │   ├── mainwindow.ui
 │   │   ├── mainwindow.pri
-│   │   └── *.h              # 插件接口
+│   │   ├── cettoolplugincontext.h  # 插件上下文管理
+│   │   ├── productwizard.h         # 产品向导
+│   │   └── cet*interface.h         # 插件接口
 │   ├── thread/              # 线程模块
 │   │   ├── recvthread.h/cpp
 │   │   ├── sendthread.h/cpp
@@ -65,183 +323,336 @@ cd CetCANTestTool
 │   ├── *.dll                # Qt 运行时
 │   ├── plugins/             # 功能插件
 │   └── kerneldlls/          # 各型号 CAN 驱动
-└── CetCANTestTool-Setup/    # 安装包制作</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h2>3. 依赖安装</h2>
-<h3>3.1 Qt 模块</h3>
+└── CetCANTestTool-Setup/    # 安装包制作
+</code></pre></div>
+
+<h2 id="3">3. 依赖安装</h2>
+<h3 id="31-qt">3.1 Qt 模块</h3>
 <p>本项目使用以下 Qt 模块：</p>
-<div class="code-block-wrapper"><pre><code class="language-pro">QT += core gui network widgets</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+<div><pre><span></span><code>QT += core gui network widgets
+</code></pre></div>
+
 <p>Qt 5.15.2 MinGW 安装包默认包含这些模块，无需额外安装。</p>
-<h3>3.2 第三方库</h3>
-<div class="table-wrapper"><table>
-<tr><th>库</th><th>安装方式</th><th>说明</th></tr>
-<tr><td>`ControlCAN.lib`</td><td>复制到 `libs/`</td><td>周立功 USBCAN 静态导入库</td></tr>
-<tr><td>`ControlCAN.dll`</td><td>复制到 `libs/` 或系统目录</td><td>周立功 USBCAN 动态库</td></tr>
-<tr><td>`CetProductWizard.dll`</td><td>链接时依赖，运行时需与 exe 同目录</td><td>产品向导组件</td></tr>
-</table></div>
-<h3>3.3 插件依赖说明</h3>
-<p>程序运行时动态加载的插件（通过 <code class="inline-code">QPluginLoader</code>）：</p>
-<div class="table-wrapper"><table>
-<tr><th>插件文件</th><th>接口</th><th>必要性</th></tr>
-<tr><td>`CetLicensePlugin.dll`</td><td>`CetLicenseInterface`</td><td>必需（否则部分功能不可用）</td></tr>
-<tr><td>`CetUpdatePlugin.dll`</td><td>`CetUpdateInterface`</td><td>必需（在线更新检查）</td></tr>
-<tr><td>`CetLogManagerPlugin.dll`</td><td>`CetLogManagerInterface`</td><td>建议（构造函数中加载，缺失不警告但功能不可用）</td></tr>
-<tr><td>`CetProgressPlugin.dll`</td><td>`CetProgressInterface`</td><td>可选</td></tr>
-</table></div>
-<p>插件默认搜索路径：</p>
-<li>`D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/`</li>
-<li>`./plugins/`（相对程序目录）</li>
-<h2>4. 构建步骤</h2>
-<h3>4.1 命令行构建 (qmake)</h3>
-<div class="code-block-wrapper"><pre><code class="language-batch">:: 打开 Qt 5.15.2 (MinGW 32-bit) 命令提示符
-:: 或在普通终端中先设置 PATH:
-set PATH=C:\Qt\Qt5.15.2\5.15.2\mingw81_32\bin;C:\Qt\Qt5.15.2\Tools\mingw810_32\bin;%PATH%
+<h3 id="32">3.2 第三方库</h3>
+<table>
+<thead>
+<tr>
+<th>库</th>
+<th>安装方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ControlCAN.lib</code></td>
+<td>复制到 <code>libs/</code></td>
+<td>周立功 USBCAN 静态导入库</td>
+</tr>
+<tr>
+<td><code>ControlCAN.dll</code></td>
+<td>复制到 <code>libs/</code> 或系统目录</td>
+<td>周立功 USBCAN 动态库</td>
+</tr>
+<tr>
+<td><code>CetProductWizard.dll</code></td>
+<td>链接时依赖，运行时需与 exe 同目录</td>
+<td>产品向导组件</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33">3.3 插件依赖说明</h3>
+<p>程序运行时动态加载的插件（通过 <code>QPluginLoader</code>）：</p>
+<table>
+<thead>
+<tr>
+<th>插件文件</th>
+<th>接口</th>
+<th>必要性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CetLicensePlugin.dll</code></td>
+<td><code>CetLicenseInterface</code></td>
+<td>必需（否则部分功能不可用）</td>
+</tr>
+<tr>
+<td><code>CetUpdatePlugin.dll</code></td>
+<td><code>CetUpdateInterface</code></td>
+<td>必需（在线更新检查）</td>
+</tr>
+<tr>
+<td><code>CetLogManagerPlugin.dll</code></td>
+<td><code>CetLogManagerInterface</code></td>
+<td>建议（构造函数中加载，缺失不警告但功能不可用）</td>
+</tr>
+<tr>
+<td><code>CetProgressPlugin.dll</code></td>
+<td><code>CetProgressInterface</code></td>
+<td>可选</td>
+</tr>
+</tbody>
+</table>
+<p>插件默认搜索路径：<br />
+1. <code>D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/</code><br />
+2. <code>./plugins/</code>（相对程序目录）</p>
+<h2 id="4">4. 构建步骤</h2>
+<h3 id="41-qmake">4.1 命令行构建 (qmake)</h3>
+<div><pre><span></span><code><span class="p">:</span><span class="c1">: 打开 Qt 5.15.2 (MinGW 32-bit) 命令提示符</span>
+<span class="p">:</span><span class="c1">: 或在普通终端中先设置 PATH:</span>
+<span class="k">set</span> <span class="nv">PATH</span><span class="p">=</span>C:\Qt\Qt5.15.2\5.15.2\mingw81_32\bin;C:\Qt\Qt5.15.2\Tools\mingw810_32\bin;<span class="nv">%PATH%</span>
 
-:: 进入项目目录
-cd CetCANTestTool\CetCANTestTool
+<span class="p">:</span><span class="c1">: 进入项目目录</span>
+<span class="k">cd</span> CetCANTestTool\CetCANTestTool
 
-:: 生成 Makefile
+<span class="p">:</span><span class="c1">: 生成 Makefile</span>
 qmake CetCANTestTool.pro
 
-:: Release 构建
+<span class="p">:</span><span class="c1">: Release 构建</span>
 qmake CetCANTestTool.pro CONFIG+=release
 mingw32-make -j4
 
-:: Debug 构建
+<span class="p">:</span><span class="c1">: Debug 构建</span>
 qmake CetCANTestTool.pro CONFIG+=debug
-mingw32-make -j4</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>4.2 Qt Creator 构建</h3>
-<li>启动 **Qt Creator**</li>
-<li>菜单: `File` → `Open File or Project...` → 选择 `CetCANTestTool.pro`</li>
-<li>选择 Kit: `Desktop Qt 5.15.2 MinGW 32-bit`</li>
-<li>选择构建配置: `Release` 或 `Debug`</li>
-<li>点击左下角 绿色三角形 ▶ 构建并运行</li>
-<h3>4.3 CMake 构建 (备选)</h3>
-<div class="code-block-wrapper"><pre><code class="language-batch">mkdir build &amp;&amp; cd build
-cmake .. -G "MinGW Makefiles" ^
-    -DCMAKE_PREFIX_PATH=C:/Qt/Qt5.15.2/5.15.2/mingw81_32 ^
-    -DCMAKE_BUILD_TYPE=Release
-mingw32-make -j4</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h2>5. 运行方式</h2>
-<h3>5.1 开发环境运行</h3>
-<p><strong>Qt Creator 中运行:</strong></p>
-<li>点击左侧 `Projects` → 确认 `Run` 设置中的工作目录为项目输出目录</li>
-<li>确保 `libs/` 目录下的 DLL 在运行时可被找到</li>
-<p><strong>命令行运行:</strong></p>
-<div class="code-block-wrapper"><pre><code class="language-batch">cd build-xxx-Release\release
-CetCANTestTool.exe</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>5.2 发布包运行</h3>
-<div class="code-block-wrapper"><pre><code class="language-batch">cd CetCANTestTool-Release
-CetCANTestTool.exe</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<p>发布包包含完整的 Qt 运行时 DLL 和 CAN 驱动，可直接在未安装 Qt 的 Windows 电脑上运行。</p>
-<h3>5.3 调试模式</h3>
-<li>**Debug 构建**: 包含调试符号，可使用 Qt Creator 或 GDB 断点调试</li>
-<li>**qDebug 输出**: 程序运行时会将调试信息输出到标准输出，可通过 Qt Creator 的 `Application Output` 面板查看</li>
-<li>**日志文件**: CAN 报文可通过"保存日志"按钮导出为 TXT 文件</li>
-<h2>6. 常见问题</h2>
-<h3>6.1 连接设备失败</h3>
-<p><strong>问题</strong>: 点击"连接"后提示"连接失败 !"</p>
-<p><strong>排查</strong>:</p>
-<li>确认 USBCAN 设备已插入 USB 口，驱动已正确安装（设备管理器无感叹号）</li>
-<li>确认设备类型选择正确（`typeComboBox` 中选对应型号）</li>
-<li>确认设备索引号正确（`indexNoComboBox` 选 0 或对应索引）</li>
-<li>确认 `ControlCAN.dll` 位于程序可搜索路径中</li>
-<h3>6.2 CAN 初始化失败</h3>
-<p><strong>问题</strong>: 连接成功后提示"CAN初始化失败 !"</p>
-<p><strong>排查</strong>:</p>
-<li>检查波特率设置是否匹配总线波特率</li>
-<li>检查验收码/屏蔽码设置</li>
-<li>确认 CAN 通道未被其他程序占用</li>
-<li>尝试复位 CAN 后再操作</li>
-<h3>6.3 DLL 缺失错误</h3>
-<p><strong>问题</strong>: 运行时报 "找不到 xxx.dll"</p>
-<p><strong>解决</strong>:</p>
-<li>确保 Qt 运行时 DLL 在同一目录: `Qt5Core.dll`, `Qt5Gui.dll`, `Qt5Widgets.dll`, `Qt5Network.dll`</li>
-<li>确保 `ControlCAN.dll` 在程序目录或系统目录</li>
-<li>使用 `windeployqt` 自动部署 Qt DLL（见第 6.5 节）</li>
-<h3>6.4 编译时找不到 ControlCAN.lib</h3>
-<p><strong>问题</strong>: <code class="inline-code">:-1: error: cannot find -lControlCAN</code></p>
-<p><strong>解决</strong>:</p>
-<div class="code-block-wrapper"><pre><code class="language-bash"># 确认 ControlCAN.lib 存在于 libs/ 目录
-dir libs\ControlCAN.lib
+mingw32-make -j4
+</code></pre></div>
 
-# 若不在，从周立功驱动安装目录复制
-copy "C:\Program Files (x86)\ZLG\USBCAN\ControlCAN.lib" libs\</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>6.5 构建发布包</h3>
-<div class="code-block-wrapper"><pre><code class="language-batch">:: 使用 windeployqt 自动部署 Qt 依赖
-cd CetCANTestTool-Release
+<h3 id="42-qt-creator">4.2 Qt Creator 构建</h3>
+<ol>
+<li>启动 <strong>Qt Creator</strong></li>
+<li>菜单: <code>File</code> → <code>Open File or Project...</code> → 选择 <code>CetCANTestTool.pro</code></li>
+<li>选择 Kit: <code>Desktop Qt 5.15.2 MinGW 32-bit</code></li>
+<li>选择构建配置: <code>Release</code> 或 <code>Debug</code></li>
+<li>点击左下角 绿色三角形 ▶ 构建并运行</li>
+</ol>
+<h3 id="43-cmake">4.3 CMake 构建 (备选)</h3>
+<div><pre><span></span><code><span class="k">mkdir</span> build <span class="p">&amp;&amp;</span> <span class="k">cd</span> build
+cmake .. -G <span class="s2">&quot;MinGW Makefiles&quot;</span> <span class="se">^</span>
+<span class="se"> </span>   - DCMAKE_PREFIX_PATH=C:/Qt/Qt5.15.2/5.15.2/mingw81_32 <span class="se">^</span>
+<span class="se"> </span>   - DCMAKE_BUILD_TYPE=Release
+mingw32-make -j4
+</code></pre></div>
+
+<h2 id="5">5. 运行方式</h2>
+<h3 id="51">5.1 开发环境运行</h3>
+<p><strong>Qt Creator 中运行:</strong><br />
+- 点击左侧 <code>Projects</code> → 确认 <code>Run</code> 设置中的工作目录为项目输出目录<br />
+- 确保 <code>libs/</code> 目录下的 DLL 在运行时可被找到</p>
+<p><strong>命令行运行:</strong></p>
+<div><pre><span></span><code><span class="k">cd</span> build-xxx-Release\release
+CetCANTestTool.exe
+</code></pre></div>
+
+<h3 id="52">5.2 发布包运行</h3>
+<div><pre><span></span><code><span class="k">cd</span> CetCANTestTool-Release
+CetCANTestTool.exe
+</code></pre></div>
+
+<p>发布包包含完整的 Qt 运行时 DLL 和 CAN 驱动，可直接在未安装 Qt 的 Windows 电脑上运行。</p>
+<h3 id="53">5.3 调试模式</h3>
+<ul>
+<li><strong>Debug 构建</strong>: 包含调试符号，可使用 Qt Creator 或 GDB 断点调试</li>
+<li><strong>qDebug 输出</strong>: 程序运行时会将调试信息输出到标准输出，可通过 Qt Creator 的 <code>Application Output</code> 面板查看</li>
+<li><strong>日志文件</strong>: CAN 报文可通过"保存日志"按钮导出为 TXT 文件</li>
+</ul>
+<h2 id="6">6. 常见问题</h2>
+<h3 id="61">6.1 连接设备失败</h3>
+<p><strong>问题</strong>: 点击"连接"后提示"连接失败 !"</p>
+<p><strong>排查</strong>:<br />
+1. 确认 USBCAN 设备已插入 USB 口，驱动已正确安装（设备管理器无感叹号）<br />
+2. 确认设备类型选择正确（<code>typeComboBox</code> 中选对应型号）<br />
+3. 确认设备索引号正确（<code>indexNoComboBox</code> 选 0 或对应索引）<br />
+4. 确认 <code>ControlCAN.dll</code> 位于程序可搜索路径中</p>
+<h3 id="62-can">6.2 CAN 初始化失败</h3>
+<p><strong>问题</strong>: 连接成功后提示"CAN初始化失败 !"</p>
+<p><strong>排查</strong>:<br />
+1. 检查波特率设置是否匹配总线波特率<br />
+2. 检查验收码/屏蔽码设置<br />
+3. 确认 CAN 通道未被其他程序占用<br />
+4. 尝试复位 CAN 后再操作</p>
+<h3 id="63-dll">6.3 DLL 缺失错误</h3>
+<p><strong>问题</strong>: 运行时报 "找不到 xxx.dll"</p>
+<p><strong>解决</strong>:<br />
+- 确保 Qt 运行时 DLL 在同一目录: <code>Qt5Core.dll</code>, <code>Qt5Gui.dll</code>, <code>Qt5Widgets.dll</code>, <code>Qt5Network.dll</code><br />
+- 确保 <code>ControlCAN.dll</code> 在程序目录或系统目录<br />
+- 使用 <code>windeployqt</code> 自动部署 Qt DLL（见第 6.5 节）</p>
+<h3 id="64-controlcanlib">6.4 编译时找不到 ControlCAN.lib</h3>
+<p><strong>问题</strong>: <code>:-1: error: cannot find -lControlCAN</code></p>
+<p><strong>解决</strong>:</p>
+<div><pre><span></span><code><span class="c1"># 确认 ControlCAN.lib 存在于 libs/ 目录</span>
+dir<span class="w"> </span>libs<span class="se">\C</span>ontrolCAN.lib
+
+<span class="c1"># 若不在，从周立功驱动安装目录复制</span>
+copy<span class="w"> </span><span class="s2">&quot;C:\Program Files (x86)\ZLG\USBCAN\ControlCAN.lib&quot;</span><span class="w"> </span>libs<span class="se">\</span>
+</code></pre></div>
+
+<h3 id="65">6.5 构建发布包</h3>
+<div><pre><span></span><code><span class="p">:</span><span class="c1">: 使用 windeployqt 自动部署 Qt 依赖</span>
+<span class="k">cd</span> CetCANTestTool-Release
 windeployqt CetCANTestTool.exe --no-translations
 
-:: 手动复制 CAN 驱动 DLL
-copy ..\CetCANTestTool\libs\ControlCAN.dll .
-xcopy /E kerneldlls .\kerneldlls\</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>6.6 报文不显示</h3>
+<span class="p">:</span><span class="c1">: 手动复制 CAN 驱动 DLL</span>
+<span class="k">copy</span> ..\CetCANTestTool\libs\ControlCAN.dll .
+xcopy /E kerneldlls .\kerneldlls\
+</code></pre></div>
+
+<h3 id="66">6.6 报文不显示</h3>
 <p><strong>问题</strong>: 连接成功但报文列表无数据</p>
-<p><strong>排查</strong>:</p>
-<li>确认 CAN 总线上确实有数据（可用其他工具验证）</li>
-<li>检查过滤设置：`m_filtermode` 为 1（不接受IDs）时可能过滤了所有帧，改为 0（不过滤）</li>
-<li>确认波特率与总线匹配</li>
-<li>检查 "启动CAN" 是否已点击</li>
-<h3>6.7 高 DPI 显示异常</h3>
+<p><strong>排查</strong>:<br />
+1. 确认 CAN 总线上确实有数据（可用其他工具验证）<br />
+2. 检查过滤设置：<code>m_filtermode</code> 为 1（不接受IDs）时可能过滤了所有帧，改为 0（不过滤）<br />
+3. 确认波特率与总线匹配<br />
+4. 检查 "启动CAN" 是否已点击</p>
+<h3 id="67-dpi">6.7 高 DPI 显示异常</h3>
 <p><strong>问题</strong>: 在高分辨率屏幕上界面显示模糊或错位</p>
-<p><strong>说明</strong>: 程序已在 <code class="inline-code">main.cpp</code> 中启用高 DPI 支持：</p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
-QGuiApplication::setHighDpiScaleFactorRoundingPolicy(
-    Qt::HighDpiScaleFactorRoundingPolicy::PassThrough);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<hr>
-<h2>附录A：Qt 5.15.2 详细安装步骤</h2>
-<h3>下载 Qt 在线安装器</h3>
+<p><strong>说明</strong>: 程序已在 <code>main.cpp</code> 中启用高 DPI 支持：</p>
+<div><pre><span></span><code><span class="n">QCoreApplication</span><span class="o">::</span><span class="n">setAttribute</span><span class="p">(</span><span class="n">Qt</span><span class="o">::</span><span class="n">AA_EnableHighDpiScaling</span><span class="p">);</span>
+<span class="n">QGuiApplication</span><span class="o">::</span><span class="n">setHighDpiScaleFactorRoundingPolicy</span><span class="p">(</span>
+<span class="w">    </span><span class="n">Qt</span><span class="o">::</span><span class="n">HighDpiScaleFactorRoundingPolicy</span><span class="o">::</span><span class="n">PassThrough</span><span class="p">);</span>
+</code></pre></div>
+
+<hr />
+<h2 id="aqt-5152">附录A：Qt 5.15.2 详细安装步骤</h2>
+<h3 id="qt">下载 Qt 在线安装器</h3>
 <p>从 Qt 官方镜像下载（国内推荐清华镜像）：</p>
-<div class="code-block-wrapper"><pre><code>https://mirrors.tuna.tsinghua.edu.cn/qt/official_releases/online_installers/</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<p>下载 <code class="inline-code">qt-unified-windows-x64-online.exe</code>。</p>
-<h3>运行安装器</h3>
+<div><pre><span></span><code>https://mirrors.tuna.tsinghua.edu.cn/qt/official_releases/online_installers/
+</code></pre></div>
+
+<p>下载 <code>qt-unified-windows-x64-online.exe</code>。</p>
+<h3 id="_1">运行安装器</h3>
+<ol>
 <li>以管理员身份运行安装器，登录 Qt 账号（免费注册）</li>
-<li>选择安装目录，推荐 `C:\Qt`（路径不含中文和空格）</li>
-<li>展开 `Qt → Qt 5.15.2`，勾选以下组件：</li>
-<div class="table-wrapper"><table>
-<tr><th>组件</th><th>必选</th></tr>
-<tr><td><strong>MinGW 8.1.0 32-bit</strong></td><td>必须</td></tr>
-<tr><td>Qt Charts</td><td>可选</td></tr>
-<tr><td>Qt Creator</td><td>建议</td></tr>
-</table></div>
-<li>展开 `Developer and Designer Tools`，勾选：</li>
-<div class="table-wrapper"><table>
-<tr><th>组件</th><th>说明</th></tr>
-<tr><td><strong>MinGW 8.1.0 32-bit</strong></td><td>编译器工具链</td></tr>
-<tr><td>CMake</td><td>可选</td></tr>
-</table></div>
+<li>选择安装目录，推荐 <code>C:\Qt</code>（路径不含中文和空格）</li>
+<li>展开 <code>Qt → Qt 5.15.2</code>，勾选以下组件：</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>必选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MinGW 8.1.0 32-bit</strong></td>
+<td>必须</td>
+</tr>
+<tr>
+<td>Qt Charts</td>
+<td>可选</td>
+</tr>
+<tr>
+<td>Qt Creator</td>
+<td>建议</td>
+</tr>
+</tbody>
+</table>
+<ol start="4">
+<li>展开 <code>Developer and Designer Tools</code>，勾选：</li>
+</ol>
+<table>
+<thead>
+<tr>
+<th>组件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MinGW 8.1.0 32-bit</strong></td>
+<td>编译器工具链</td>
+</tr>
+<tr>
+<td>CMake</td>
+<td>可选</td>
+</tr>
+</tbody>
+</table>
+<ol start="5">
 <li>完成安装后路径示例：</li>
-<div class="code-block-wrapper"><pre><code>C:\Qt\5.15.2\mingw81_32\        &lt;- Qt 库
+</ol>
+<div><pre><span></span><code>C:\Qt\5.15.2\mingw81_32\        &lt;- Qt 库
 C:\Qt\Tools\mingw810_32\        &lt;- MinGW 工具链
-C:\Qt\Tools\QtCreator\          &lt;- IDE</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>验证安装</h3>
-<p>打开 Qt Creator，菜单 <strong>工具 → 选项 → Kits</strong>，确认存在自动检测到的 Kit，其中：</p>
-<li>编译器：`MinGW 8.1.0 32-bit`</li>
-<li>Qt 版本：`Qt 5.15.2 (mingw81_32)`</li>
-<h2>附录B：插件部署说明</h2>
-<p>软件通过 <code class="inline-code">QPluginLoader</code> 在运行时加载扩展插件。<strong>开发调试时</strong>可将插件 DLL 放到 <code class="inline-code">CetCANTestTool-Release/plugins/</code> 目录下。</p>
-<div class="table-wrapper"><table>
-<tr><th>文件</th><th>功能</th><th>缺失影响</th></tr>
-<tr><td>`CetLicensePlugin.dll`</td><td>产品授权激活</td><td>弹出警告；缺失或激活失败均导致主界面禁用</td></tr>
-<tr><td>`CetUpdatePlugin.dll`</td><td>在线版本更新检测</td><td>弹出警告，无更新检测</td></tr>
-<tr><td>`CetLogManagerPlugin.dll`</td><td>日志管理窗口</td><td>构造时加载，缺失不警告但功能不可用</td></tr>
-<tr><td>`CetProgressPlugin.dll`</td><td>进度显示</td><td>静默失败，不影响主功能</td></tr>
-</table></div>
-<h2>附录C：运行验证与首次启动</h2>
-<p><strong>正常启动标志</strong>：</p>
-<li>主窗口出现，标题栏显示 `CAN测试工具 V3.4.x ...`</li>
-<li>若插件已部署，30 秒后触发授权检测</li>
-<li>激活成功后 centralWidget 可用</li>
+C:\Qt\Tools\QtCreator\          &lt;- IDE
+</code></pre></div>
+
+<h3 id="_2">验证安装</h3>
+<p>打开 Qt Creator，菜单 <strong>工具 → 选项 → Kits</strong>，确认存在自动检测到的 Kit，其中：<br />
+- 编译器：<code>MinGW 8.1.0 32-bit</code><br />
+- Qt 版本：<code>Qt 5.15.2 (mingw81_32)</code></p>
+<h2 id="b">附录B：插件部署说明</h2>
+<p>软件通过 <code>QPluginLoader</code> 在运行时加载扩展插件。<strong>开发调试时</strong>可将插件 DLL 放到 <code>CetCANTestTool-Release/plugins/</code> 目录下。</p>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>功能</th>
+<th>缺失影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CetLicensePlugin.dll</code></td>
+<td>产品授权激活</td>
+<td>弹出警告；缺失或激活失败均导致主界面禁用</td>
+</tr>
+<tr>
+<td><code>CetUpdatePlugin.dll</code></td>
+<td>在线版本更新检测</td>
+<td>弹出警告，无更新检测</td>
+</tr>
+<tr>
+<td><code>CetLogManagerPlugin.dll</code></td>
+<td>日志管理窗口</td>
+<td>构造时加载，缺失不警告但功能不可用</td>
+</tr>
+<tr>
+<td><code>CetProgressPlugin.dll</code></td>
+<td>进度显示</td>
+<td>静默失败，不影响主功能</td>
+</tr>
+</tbody>
+</table>
+<h2 id="c">附录C：运行验证与首次启动</h2>
+<p><strong>正常启动标志</strong>：<br />
+- 主窗口出现，标题栏显示 <code>CAN测试工具 V3.5.x ...</code><br />
+- 若插件已部署，启动后由 CetToolPluginContext 触发授权检测<br />
+- 激活成功后 centralWidget 可用</p>
 <p><strong>启动故障排查</strong>：</p>
-<div class="table-wrapper"><table>
-<tr><th>现象</th><th>原因</th><th>解决</th></tr>
-<tr><td>启动闪退</td><td>缺少 Qt 或 MinGW 运行时 DLL</td><td>用 `windeployqt.exe` 收集依赖</td></tr>
-<tr><td>提示缺少 `ControlCAN.dll`</td><td>Release 目录中缺少该文件</td><td>从 `CetCANTestTool-Release/` 复制</td></tr>
-<tr><td>弹出"缺少 CetLicensePlugin.dll"</td><td>插件未部署</td><td>部署到 `plugins/` 目录</td></tr>
-<tr><td>连接设备失败</td><td>驱动未安装或设备未插好</td><td>检查设备管理器</td></tr>
-</table></div>
-<h2>附录D：软件部署目录结构</h2>
-<p>将 <code class="inline-code">CetCANTestTool-Release/</code> 目录完整复制到目标路径，<strong>不要单独移动 exe 文件</strong>：</p>
-<div class="code-block-wrapper"><pre><code>CetCANTestTool-Release/
+<table>
+<thead>
+<tr>
+<th>现象</th>
+<th>原因</th>
+<th>解决</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>启动闪退</td>
+<td>缺少 Qt 或 MinGW 运行时 DLL</td>
+<td>用 <code>windeployqt.exe</code> 收集依赖</td>
+</tr>
+<tr>
+<td>提示缺少 <code>ControlCAN.dll</code></td>
+<td>Release 目录中缺少该文件</td>
+<td>从 <code>CetCANTestTool-Release/</code> 复制</td>
+</tr>
+<tr>
+<td>弹出"缺少 CetLicensePlugin.dll"</td>
+<td>插件未部署</td>
+<td>部署到 <code>plugins/</code> 目录</td>
+</tr>
+<tr>
+<td>连接设备失败</td>
+<td>驱动未安装或设备未插好</td>
+<td>检查设备管理器</td>
+</tr>
+</tbody>
+</table>
+<h2 id="d">附录D：软件部署目录结构</h2>
+<p>将 <code>CetCANTestTool-Release/</code> 目录完整复制到目标路径，<strong>不要单独移动 exe 文件</strong>：</p>
+<div><pre><span></span><code>CetCANTestTool-Release/
 ├── CetCANTestTool.exe       &lt;- 主程序
 ├── ControlCAN.dll           &lt;- 设备通信库
 ├── CetProductWizard.dll     &lt;- 产品向导组件
@@ -254,4 +665,66 @@ C:\Qt\Tools\QtCreator\          &lt;- IDE</code><button class="copy-btn" onclick
 │   └── ...
 ├── platforms/               &lt;- Qt 平台插件
 ├── imageformats/            &lt;- Qt 图像格式插件
-└── plugins/                 &lt;- 功能插件（授权/升级/日志）</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div><div class="footer">📄 文档转换 &middot; 笔名 CetXiyuan</div></div><div class="toast" id="toast"></div><script>function copyAll(){var t=document.getElementById("doc-content").innerText;navigator.clipboard.writeText(t).then(function(){showToast("\u2705 \u5df2\u590d\u5236\u5168\u6587")})}function copyCode(e){var t=e.parentElement.querySelector("code").innerText;navigator.clipboard.writeText(t).then(function(){e.textContent="\u2705 \u5df2\u590d\u5236";setTimeout(function(){e.textContent="\ud83d\udccb \u590d\u5236"},1500)})}function showToast(e){var t=document.getElementById("toast");t.textContent=e;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2e3)}</script></body></html>
+└── plugins/                 &lt;- 功能插件（授权/升级/日志）
+</code></pre></div>
+  </div>
+  <div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+<script>
+hljs.highlightAll();
+
+// Add per-block copy buttons
+document.querySelectorAll('#doc-content pre').forEach(function(pre) {
+  var btn = document.createElement('button');
+  btn.className = 'code-copy-btn';
+  btn.textContent = '📋 复制';
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code');
+    navigator.clipboard.writeText(code ? code.innerText : pre.innerText).then(function() {
+      btn.textContent = '✅ 已复制';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = '📋 复制';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+  pre.appendChild(btn);
+});
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(function() { t.style.display = 'none'; }, 2000);
+}
+
+function copyAll() {
+  var content = document.getElementById('doc-content');
+  // Walk text nodes, preserve structure
+  function extractText(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+    if (node.nodeName === 'BUTTON') return '';
+    if (node.nodeName === 'BR') return '\n';
+    var block = ['P','DIV','H1','H2','H3','H4','H5','H6','LI','TR','BLOCKQUOTE','PRE','HR'];
+    var parts = [];
+    node.childNodes.forEach(function(c) { parts.push(extractText(c)); });
+    var text = parts.join('');
+    if (block.indexOf(node.nodeName) !== -1) text = text.trimEnd() + '\n';
+    return text;
+  }
+  var text = extractText(content).replace(/\n{3,}/g, '\n\n').trim();
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.getElementById('copyAllBtn');
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    showToast('✅ 已复制全文');
+    setTimeout(function() {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

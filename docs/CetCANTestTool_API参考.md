@@ -1,6 +1,6 @@
 # CetCANTestTool API 参考
 
-> 版本: V3.4.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API
+> 版本: V3.5.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API
 
 ## 1. 全局宏定义
 
@@ -9,15 +9,24 @@
 ```cpp
 #define APP_NAME            "CetCANTestTool"
 #define VER_MAJOR           3
-#define VER_MINOR           4
+#define VER_MINOR           5
 #define VER_MICRO           0
-#define IS_RELEASE_VERSION  (1)
-#define APP_VERSION         VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)
+#define IS_RELEASE_VERSION  (0)     // 0=补丁版, 1=正式版
+#define PATCH_PACKET        "XXXX"  // 补丁包号（仅补丁版，每次发布更新）
+#define RELEASE_DATE        "(CXYQK5152.CCTT350.XXXX)"  // 日期编码
 #define COMPANY_NAME        "CetXiyuan"
+
+// APP_VERSION 条件定义:
+#if (IS_RELEASE_VERSION > 0)
+#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)  // 正式版: "3.5.0"
+#else
+#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO) "." PATCH_PACKET  // 补丁版: "3.5.0.XXXX"
+#endif
 
 // 版本比较
 #define VERSION_CHECK(major, minor, micro)  ((major<<16)|(minor<<8)|(micro<<0))
 #define VERSION_STRING(major, minor, micro) __STR(major) "." __STR(minor) "." __STR(micro)
+#define DIRECT_STRING(major, minor, micro) __STR(major) __STR(minor) __STR(micro)
 ```
 
 ## 2. ControlCAN API（外部库）
@@ -197,7 +206,6 @@ DWORD VCI_SetReference(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd, DWORD Re
 ```cpp
 explicit MainWindow(QWidget *parent = 0);
 ~MainWindow();
-void initFeaturesPlugin();
 void insertInfoViewCanInfo(bool isSend, const VCI_CAN_OBJ *info);
 void setInfoViewHeader();
 void keyPressEvent(QKeyEvent *event);
@@ -206,8 +214,7 @@ void closeEvent(QCloseEvent *event);
 
 | 方法 | 参数 | 返回值 | 说明 |
 |------|------|--------|------|
-| `MainWindow` | `parent`: 父窗口 | - | 构造函数，创建所有子组件，初始化插件和信号连接 |
-| `initFeaturesPlugin` | - | `void` | 加载 CetProductWizard 插件（License/Update/LogManager） |
+| `MainWindow` | `parent`: 父窗口 | - | 构造函数，创建所有子组件，通过 CetToolPluginContext 初始化插件和信号连接 |
 | `insertInfoViewCanInfo` | `isSend`: true=发送 false=接收; `info`: CAN 帧指针 | `void` | 向报文列表插入一行数据，自动更新收发计数 |
 | `setInfoViewHeader` | - | `void` | 设置 QTableView 8 列表头（序号/时间/方向/帧ID/帧类型/帧格式/长度/数据） |
 | `keyPressEvent` | `event`: 键盘事件 | `void` | 重写键盘事件，支持多行 Ctrl+C 复制（带制表符） |
@@ -257,12 +264,13 @@ void signalActivate();
 
 | 信号 | 触发时机 |
 |------|----------|
-| `signalActivate` | 触发激活流程时发射（当前未在代码中主动 emit，保留扩展） |
+| `signalActivate` | 触发激活流程时发射（由 CetToolPluginContext 内部管理） |
 
 #### 重要私有成员
 
 | 成员 | 类型 | 说明 |
 |------|------|------|
+| `m_toolPluginCtx` | `CetToolPluginContext*` | 插件上下文管理器（SHA256 完整性校验 + 统一加载） |
 | `recvThread` | `RecvThread*` | 接收线程 |
 | `sendThread` | `SendThread*` | 发送线程 |
 | `filterDlg` | `FilterDialog*` | 过滤对话框 |
@@ -276,7 +284,45 @@ void signalActivate();
 | `m_filtermode` | `int` | 过滤模式 (0/1/2) |
 | `m_triggermode` | `int` | 触发模式 |
 
-### 3.2 RecvThread
+### 3.2 CetToolPluginContext
+
+**文件**: `mainwindow/cettoolplugincontext.h` | **继承**: `QWidget` | **实现**: `CetProductWizard.dll`（`PRODUCTWIZARD_EXPORT`）
+
+**用途**: 插件上下文管理器，统一负责所有插件的 SHA256 完整性校验、加载和接口访问。头文件在项目中声明，实现体编译在外部的 `CetProductWizard.dll` 中。
+
+#### 公共方法
+
+```cpp
+explicit CetToolPluginContext(const QString &selfHash, QWidget *parent = nullptr);
+~CetToolPluginContext();
+void initFeatures(QMenu *logManagerMenu, QMenu *licenseMenu,
+                  const QString &productName, const QString &versionTitle,
+                  const QString &appName, const QString &appVersion,
+                  std::function<void(bool activated)> onActivated = nullptr);
+QObject *loadPlugin(const QString &dllName, QString *errInfo = nullptr);
+CetLogManagerInterface *logManager() const;
+CetLicenseInterface  *license()   const;
+CetUpdateInterface   *updater()   const;
+CetProgressInterface *progress()  const;
+```
+
+| 方法 | 参数 | 返回值 | 说明 |
+|------|------|--------|------|
+| `CetToolPluginContext` | `selfHash`: CetProductWizard.dll 的 SHA256 哈希; `parent`: 父窗口 | - | 构造函数，校验自身 DLL 完整性 |
+| `initFeatures` | `logManagerMenu`, `licenseMenu`: 菜单指针; `productName`, `versionTitle`, `appName`, `appVersion`: 产品信息; `onActivated`: 激活状态回调 | `void` | 初始化所有功能插件（替代旧版 initFeaturesPlugin） |
+| `loadPlugin` | `dllName`: DLL 文件名; `errInfo`: 错误信息输出 | `QObject*` | 带 SHA256 完整性校验的插件加载，校验失败返回 nullptr |
+| `logManager` | - | `CetLogManagerInterface*` | 获取日志管理接口 |
+| `license` | - | `CetLicenseInterface*` | 获取授权接口 |
+| `updater` | - | `CetUpdateInterface*` | 获取更新接口 |
+| `progress` | - | `CetProgressInterface*` | 获取进度接口 |
+
+#### 完整性校验机制
+
+- DLL SHA256 哈希预编译在 `cettooldlls_hashes.h`（由调用方编译进 exe）
+- `loadPlugin()` 加载前计算文件 SHA256，与预存值比对
+- 校验失败拒绝加载，防止 DLL 被恶意替换
+
+### 3.3 RecvThread
 
 **文件**: `thread/recvthread.h` | **继承**: `QThread`
 
@@ -289,12 +335,14 @@ RecvThread();
 ~RecvThread();
 void setDevParam(DWORD devtype, DWORD device, DWORD chanel);
 void setThrowRecvSignal(bool throwrecvsignal);
+void setFilterParam(int mode, const UINT *fromLowHex, const UINT *toHighHex, int len);
 ```
 
 | 方法 | 参数 | 说明 |
 |------|------|------|
 | `setDevParam` | `devtype`: 设备类型; `device`: 设备索引; `chanel`: CAN 通道 | 设置 CAN 设备参数 |
 | `setThrowRecvSignal` | `throwrecvsignal`: 是否发射接收信号 | 控制信号发射开关（用于暂停接收） |
+| `setFilterParam` | `mode`: 过滤模式; `fromLowHex`: 起始ID数组; `toHighHex`: 结束ID数组; `len`: 数组长度 | 设置过滤参数（预留接口） |
 
 #### 信号
 
@@ -320,7 +368,7 @@ void run() {
 - `THREAD_SLEEP_US = 20` —— 接收轮询间隔（μs）
 - `RECV_MAX_NUM = 500` —— 单次最大接收帧数
 
-### 3.3 SendThread
+### 3.4 SendThread
 
 **文件**: `thread/sendthread.h` | **继承**: `QThread`
 
@@ -364,7 +412,7 @@ struct SEND_DATA_T {
 };
 ```
 
-### 3.4 FilterDialog
+### 3.5 FilterDialog
 
 **文件**: `filter/filterdialog.h` | **继承**: `QDialog`
 
@@ -397,11 +445,12 @@ int getFilterParam(uint32_t *fromLowHex, uint32_t *toHighHex);
 | `slotCancelButton()` | 取消并回滚至上次确认状态 |
 | `slotDelTableWidget(int row, int column)` | 点击 `[Del]` 列删除对应行 |
 
-### 3.5 TriggerDialog
+### 3.6 TriggerDialog
 
 **文件**: `trigger/triggerdialog.h` | **继承**: `QDialog`
 
-**用途**: 条件触发发送规则配置对话框，规则持久化到 `./USER_FILE/triggerset.csv`。
+**用途**: 条件触发发送规则配置对话框，规则持久化到 `./USER_FILE/triggerset.csv`（`TRIGGERSET_PATH` 宏定义）。
+
 
 #### 公共方法
 
@@ -436,7 +485,7 @@ void importFromFileCSV(const QString &filepath, QTableWidget *tableWidget);
 | `slotTrigDataTextChanged(const QString &text)` | 触发数据变化时自动计算 DLC |
 | `slotCellDoubleClicked(int row)` | 双击行回填编辑控件 |
 
-### 3.6 插件接口
+### 3.7 插件接口
 
 #### CetLicenseInterface
 

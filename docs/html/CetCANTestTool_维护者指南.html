@@ -1,62 +1,345 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CetCANTestTool 维护者指南 - CetCANTestTool</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"><!-- --></script><script>hljs.highlightAll();</script><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#fafafa;color:#3b3f46;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.7}#doc-content{max-width:1000px;margin:0 auto;padding:40px 30px 60px;background:#fff}h1{font-size:2em;color:#1e2a3e;margin:.6em 0 .3em;padding-bottom:.3em;border-bottom:2px solid #e2e8f0}h2{font-size:1.5em;color:#1e2a3e;margin:1.2em 0 .4em;padding-bottom:.2em;border-bottom:1px solid #e2e8f0}h3{font-size:1.25em;color:#2c3e50;margin:1em 0 .3em}h4{font-size:1.1em;color:#34495e;margin:.8em 0 .2em}p{margin:.5em 0}blockquote{margin:1em 0;padding:.5em 1em;border-left:4px solid #5b9bd5;background:#f6f8fa;color:#555}hr{border:none;border-top:1px solid #e2e8f0;margin:1.5em 0}li{margin:.2em 0 .2em 1.5em}#doc-content code:not(pre code){background:#f0f4f8!important;color:#c7254e!important;padding:.1em .4em;border-radius:3px;font-size:.9em;font-family:Consolas,Menlo,Monaco,monospace}#doc-content pre code{color:#abb2bf;font-size:.9em;line-height:1.5}pre{margin:1em 0;border-radius:6px;overflow-x:auto}.code-block-wrapper{position:relative}.copy-btn{position:absolute;top:8px;right:8px;padding:4px 10px;font-size:.8em;background:rgba(255,255,255,.12);color:#abb2bf;border:1px solid rgba(255,255,255,.15);border-radius:4px;cursor:pointer;font-family:inherit}.copy-btn:hover{background:rgba(255,255,255,.22);color:#fff}.table-wrapper{overflow-x:auto;margin:1em 0}table{border-collapse:collapse;width:100%;font-size:.92em}th,td{padding:8px 12px;border:1px solid #e2e8f0;text-align:left}th{background:#f6f8fa;font-weight:600;color:#1e2a3e}tr:nth-child(even){background:#fafbfc}tr:hover{background:#f0f4f8}.copy-all-btn{display:inline-block;padding:8px 20px;font-size:.9em;background:#5b9bd5;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;margin-bottom:1em}.copy-all-btn:hover{background:#4a8bc5}.header-bar{display:flex;justify-content:flex-end;align-items:center}.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#2d2d2d;color:#fff;padding:10px 24px;border-radius:8px;font-size:.9em;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}.toast.show{opacity:1}.footer{text-align:center;color:#999;font-size:.85em;margin-top:40px;padding-top:20px;border-top:1px solid #e2e8f0}input[type=checkbox]{margin-right:.3em}@media(max-width:768px){#doc-content{padding:15px 10px}table{font-size:.8em}th,td{padding:4px 6px}}</style></head><body><div id="doc-content"><div class="header-bar"><button class="copy-all-btn" onclick="copyAll()">📄 Copy 全文</button></div><h1>CetCANTestTool 维护者指南</h1>
-<blockquote><p>版本: V3.4.0 | 维护者: CetXiyuan</p></blockquote>
-<h2>1. 代码风格规范</h2>
-<h3>1.1 命名规则</h3>
-<div class="table-wrapper"><table>
-<tr><th>类别</th><th>规则</th><th>示例</th></tr>
-<tr><td><strong>类名</strong></td><td>PascalCase</td><td>`MainWindow`, `RecvThread`, `FilterDialog`</td></tr>
-<tr><td><strong>文件名</strong></td><td>小写 + 下划线或全小写</td><td>`mainwindow.h`, `recvthread.cpp`, `ControlCAN.h`</td></tr>
-<tr><td><strong>函数/方法</strong></td><td>camelCase 或以语义前缀开头</td><td>`getFilterMode()`, `setDevParam()`, `slotConnectButton()`</td></tr>
-<tr><td><strong>成员变量</strong></td><td>`m_` 前缀 + camelCase</td><td>`m_devtype`, `m_recvFrameCount`, `m_filtermode`</td></tr>
-<tr><td><strong>槽函数</strong></td><td>`slot` 前缀 + PascalCase</td><td>`slotSendDataButton`, `slotRecvDataHandle`</td></tr>
-<tr><td><strong>信号</strong></td><td>`signal` 前缀 + PascalCase</td><td>`signalRecvData`, `signalSendData`</td></tr>
-<tr><td><strong>宏常量</strong></td><td>全大写 + 下划线</td><td>`TABLE_MAX_INDEX_ROWS`, `SEND_FRAME_NUM`</td></tr>
-<tr><td><strong>全局静态变量</strong></td><td>`g_` 前缀 + camelCase</td><td>`g_tim0[]`, `g_tim1[]`</td></tr>
-<tr><td><strong>局部变量</strong></td><td>camelCase 或 snake_case</td><td>`recvNum`, `rcvLength`, `frame_info`</td></tr>
-</table></div>
-<h3>1.2 缩进与空格</h3>
-<li>**缩进**: 4 空格（不使用 Tab）</li>
-<li>**大括号**: 行尾开括号（K&R 风格）</li>
-<li>**空行**: 函数间用空行分隔，逻辑块间用空行分隔</li>
-<li>**行宽**: 尽量不超过 120 字符</li>
-<div class="code-block-wrapper"><pre><code class="language-cpp">// 好的风格
-if (recvNum &gt; 0) {
-    rcvLength = VCI_Receive(m_devtype, m_device, m_chanel, frameinfo, recvNum, 50);
-    if (rcvLength &lt;= 0) {
-        VCI_ReadErrInfo(m_devtype, m_device, m_chanel, &amp;errInfo);
-    }
-}</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>1.3 注释风格</h3>
-<li>**文件头**: 无需文件头注释（历史简洁原则）</li>
-<li>**函数**: 关键函数建议简单注释用途</li>
-<li>**关键逻辑**: 在非显而易见的逻辑处用 `//` 注释</li>
-<li>**调试代码**: 使用 `#if 0` / `#elif 1` 切换，不直接删除</li>
-<div class="code-block-wrapper"><pre><code class="language-cpp">#if 0
-    // 旧方案（保留参考）
-#elif 1
-    // 当前使用方案
-#endif</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>1.4 Qt 特有约定</h3>
-<li>使用 `tr()` 包裹所有用户可见字符串（支持国际化）</li>
-<li>UI 对象通过 `ui->` 访问</li>
-<li>信号槽连接优先使用新式语法（函数指针），旧式语法用于 QComboBox::activated(int) 等重载信号</li>
-<div class="code-block-wrapper"><pre><code class="language-cpp">// 新式（推荐）
-connect(recvThread, &amp;RecvThread::signalRecvData, this, &amp;MainWindow::slotRecvDataHandle);
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CetCANTestTool 维护者指南</title>
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #1e2a3e;
+  background: #fafafa;
+}
+.page-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: #ffffff;
+  min-height: 100vh;
+  padding: 48px 56px 72px;
+  position: relative;
+}
+@media (max-width: 700px) {
+  .page-wrapper { padding: 24px 16px 56px; }
+}
 
-// 旧式（仅在重载信号无法自动推导时使用）
-connect(ui-&gt;baudrateComboBox, SIGNAL(activated(int)), this, SLOT(slotBaudrateIndex(int)));</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h2>2. 版本控制工作流</h2>
-<h3>2.1 分支策略</h3>
-<div class="code-block-wrapper"><pre><code>master (或 main) —— 稳定发布分支
+/* ── Copy-all button ── */
+.copy-all-btn {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  background: #0969da;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  z-index: 999;
+  transition: background 0.15s;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+}
+.copy-all-btn:hover { background: #0757ba; }
+.copy-all-btn.copied { background: #1a7f37; }
+@media (max-width: 700px) {
+  .copy-all-btn { top: 10px; right: 10px; padding: 5px 12px; font-size: 12px; }
+}
+
+/* ── Toast ── */
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a7f37;
+  color: #fff;
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 9999;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
+
+/* ── Typography ── */
+#doc-content h1 {
+  font-size: 1.9em;
+  font-weight: 700;
+  color: #0d1b2e;
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e2e8f0;
+}
+#doc-content h2 {
+  font-size: 1.4em;
+  font-weight: 600;
+  color: #1e2a3e;
+  margin: 40px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+#doc-content h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  color: #2d3a4e;
+  margin: 28px 0 10px;
+}
+#doc-content h4 {
+  font-size: 1.0em;
+  font-weight: 600;
+  color: #3b4a5e;
+  margin: 20px 0 8px;
+}
+#doc-content p {
+  margin: 0 0 14px;
+  color: #3b3f46;
+}
+#doc-content ul, #doc-content ol {
+  margin: 0 0 14px 1.6em;
+  color: #3b3f46;
+}
+#doc-content li { margin-bottom: 4px; }
+#doc-content blockquote {
+  margin: 16px 0;
+  padding: 10px 18px;
+  background: #f6f8fa;
+  border-left: 4px solid #0969da;
+  border-radius: 0 6px 6px 0;
+  color: #4a5568;
+  font-size: 0.95em;
+}
+#doc-content blockquote p { margin: 0; }
+#doc-content hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 32px 0;
+}
+#doc-content strong { color: #0d1b2e; }
+#doc-content a { color: #0969da; text-decoration: none; }
+#doc-content a:hover { text-decoration: underline; }
+
+/* ── Inline code ── */
+#doc-content code:not(pre code) {
+  background: #f0f4f8 !important;
+  color: #c7254e !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+}
+
+/* ── Code blocks ── */
+#doc-content pre {
+  position: relative;
+  margin: 16px 0 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+#doc-content pre code {
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+  font-size: 0.875em;
+  line-height: 1.65;
+  padding: 18px 20px !important;
+  display: block;
+  color: #abb2bf;   /* default for unrecognized languages */
+}
+
+/* ── Per-block copy button ── */
+.code-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  background: rgba(255,255,255,0.12);
+  color: #cdd6f4;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  z-index: 10;
+}
+.code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+.code-copy-btn.copied { background: rgba(26,127,55,0.7); color: #fff; border-color: transparent; }
+
+/* ── Tables ── */
+#doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 20px;
+  font-size: 0.92em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+#doc-content th {
+  background: #f6f8fa;
+  color: #1e2a3e;
+  font-weight: 600;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+}
+#doc-content td {
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  color: #3b3f46;
+  vertical-align: top;
+}
+#doc-content tr:nth-child(even) td { background: #f9fafb; }
+
+/* ── Footer ── */
+.doc-footer {
+  margin-top: 56px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  color: #8a9ab0;
+}
+</style>
+</head>
+<body>
+<button class="copy-all-btn" id="copyAllBtn" onclick="copyAll()">Copy</button>
+<div id="toast"></div>
+<div class="page-wrapper">
+  <div id="doc-content">
+<h1 id="cetcantesttool">CetCANTestTool 维护者指南</h1>
+<blockquote>
+<p>版本: V3.5.0 | 维护者: CetXiyuan</p>
+</blockquote>
+<h2 id="1">1. 代码风格规范</h2>
+<h3 id="11">1.1 命名规则</h3>
+<table>
+<thead>
+<tr>
+<th>类别</th>
+<th>规则</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>类名</strong></td>
+<td>PascalCase</td>
+<td><code>MainWindow</code>, <code>RecvThread</code>, <code>FilterDialog</code></td>
+</tr>
+<tr>
+<td><strong>文件名</strong></td>
+<td>小写 + 下划线或全小写</td>
+<td><code>mainwindow.h</code>, <code>recvthread.cpp</code>, <code>ControlCAN.h</code></td>
+</tr>
+<tr>
+<td><strong>函数/方法</strong></td>
+<td>camelCase 或以语义前缀开头</td>
+<td><code>getFilterMode()</code>, <code>setDevParam()</code>, <code>slotConnectButton()</code></td>
+</tr>
+<tr>
+<td><strong>成员变量</strong></td>
+<td><code>m_</code> 前缀 + camelCase</td>
+<td><code>m_devtype</code>, <code>m_recvFrameCount</code>, <code>m_filtermode</code></td>
+</tr>
+<tr>
+<td><strong>槽函数</strong></td>
+<td><code>slot</code> 前缀 + PascalCase</td>
+<td><code>slotSendDataButton</code>, <code>slotRecvDataHandle</code></td>
+</tr>
+<tr>
+<td><strong>信号</strong></td>
+<td><code>signal</code> 前缀 + PascalCase</td>
+<td><code>signalRecvData</code>, <code>signalSendData</code></td>
+</tr>
+<tr>
+<td><strong>宏常量</strong></td>
+<td>全大写 + 下划线</td>
+<td><code>TABLE_MAX_INDEX_ROWS</code>, <code>SEND_FRAME_NUM</code></td>
+</tr>
+<tr>
+<td><strong>全局静态变量</strong></td>
+<td><code>g_</code> 前缀 + camelCase</td>
+<td><code>g_tim0[]</code>, <code>g_tim1[]</code></td>
+</tr>
+<tr>
+<td><strong>局部变量</strong></td>
+<td>camelCase 或 snake_case</td>
+<td><code>recvNum</code>, <code>rcvLength</code>, <code>frame_info</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="12">1.2 缩进与空格</h3>
+<ul>
+<li><strong>缩进</strong>: 4 空格（不使用 Tab）</li>
+<li><strong>大括号</strong>: 行尾开括号（K&amp;R 风格）</li>
+<li><strong>空行</strong>: 函数间用空行分隔，逻辑块间用空行分隔</li>
+<li><strong>行宽</strong>: 尽量不超过 120 字符</li>
+</ul>
+<div><pre><span></span><code><span class="c1">// 好的风格</span>
+<span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">recvNum</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">rcvLength</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">VCI_Receive</span><span class="p">(</span><span class="n">m_devtype</span><span class="p">,</span><span class="w"> </span><span class="n">m_device</span><span class="p">,</span><span class="w"> </span><span class="n">m_chanel</span><span class="p">,</span><span class="w"> </span><span class="n">frameinfo</span><span class="p">,</span><span class="w"> </span><span class="n">recvNum</span><span class="p">,</span><span class="w"> </span><span class="mi">50</span><span class="p">);</span>
+<span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="p">(</span><span class="n">rcvLength</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">0</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">VCI_ReadErrInfo</span><span class="p">(</span><span class="n">m_devtype</span><span class="p">,</span><span class="w"> </span><span class="n">m_device</span><span class="p">,</span><span class="w"> </span><span class="n">m_chanel</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">errInfo</span><span class="p">);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<h3 id="13">1.3 注释风格</h3>
+<ul>
+<li><strong>文件头</strong>: 无需文件头注释（历史简洁原则）</li>
+<li><strong>函数</strong>: 关键函数建议简单注释用途</li>
+<li><strong>关键逻辑</strong>: 在非显而易见的逻辑处用 <code>//</code> 注释</li>
+<li><strong>调试代码</strong>: 使用 <code>#if 0</code> / <code>#elif 1</code> 切换，不直接删除</li>
+</ul>
+<div><pre><span></span><code><span class="cp"># if 0</span>
+<span class="w">    </span><span class="c1">// 旧方案（保留参考）</span>
+<span class="cp"># elif 1</span>
+<span class="w">    </span><span class="c1">// 当前使用方案</span>
+<span class="cp"># endif</span>
+</code></pre></div>
+
+<h3 id="14-qt">1.4 Qt 特有约定</h3>
+<ul>
+<li>使用 <code>tr()</code> 包裹所有用户可见字符串（支持国际化）</li>
+<li>UI 对象通过 <code>ui-&gt;</code> 访问</li>
+<li>信号槽连接优先使用新式语法（函数指针），旧式语法用于 QComboBox::activated(int) 等重载信号</li>
+</ul>
+<div><pre><span></span><code><span class="c1">// 新式（推荐）</span>
+<span class="n">connect</span><span class="p">(</span><span class="n">recvThread</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">RecvThread</span><span class="o">::</span><span class="n">signalRecvData</span><span class="p">,</span><span class="w"> </span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">MainWindow</span><span class="o">::</span><span class="n">slotRecvDataHandle</span><span class="p">);</span>
+
+<span class="c1">// 旧式（仅在重载信号无法自动推导时使用）</span>
+<span class="n">connect</span><span class="p">(</span><span class="n">ui</span><span class="o">-&gt;</span><span class="n">baudrateComboBox</span><span class="p">,</span><span class="w"> </span><span class="n">SIGNAL</span><span class="p">(</span><span class="n">activated</span><span class="p">(</span><span class="kt">int</span><span class="p">)),</span><span class="w"> </span><span class="k">this</span><span class="p">,</span><span class="w"> </span><span class="n">SLOT</span><span class="p">(</span><span class="n">slotBaudrateIndex</span><span class="p">(</span><span class="kt">int</span><span class="p">)));</span>
+</code></pre></div>
+
+<h2 id="2">2. 版本控制工作流</h2>
+<h3 id="21">2.1 分支策略</h3>
+<div><pre><span></span><code>master (或 main) —— 稳定发布分支
   │
   ├── develop —— 开发分支（集成测试）
   │     │
   │     ├── feature/xxx —— 功能分支
   │     ├── fix/xxx —— 修复分支
-  │     └── release/x.x.x —— 发布准备分支</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>2.2 Commit 消息格式</h3>
+  │     └── release/x.x.x —— 发布准备分支
+</code></pre></div>
+
+<h3 id="22-commit">2.2 Commit 消息格式</h3>
 <p>遵循项目现有格式（中文描述）：</p>
-<div class="code-block-wrapper"><pre><code>&lt;类型&gt;: &lt;简短描述&gt;
+<div><pre><span></span><code>&lt;类型&gt;: &lt;简短描述&gt;
 
 类型:
   Fixed:     Bug 修复
@@ -68,238 +351,475 @@ connect(ui-&gt;baudrateComboBox, SIGNAL(activated(int)), this, SLOT(slotBaudrate
 示例:
   Fixed: 修复升级功能容易失败(延长10秒/去掉HTTP请求超时设置)
   Updated: 许可2.0对应的插件包
-  Fixed: 上电首次自动激活改成 30 秒</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>2.3 版本号管理</h3>
-<p>版本号在 <code class="inline-code">version.h</code> 中维护：</p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">#define VER_MAJOR      3   // 主版本号（大功能变更）
-#define VER_MINOR      4   // 次版本号（小功能/改进）
-#define VER_MICRO      0   // 修订号（Bug 修复）
-#define IS_RELEASE_VERSION (1)   // 1=正式版, 0=补丁版
-#define RELEASE_DATE   "(CXYQK5152.CCTT340.G631)"</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<p><strong>版本号规则</strong>:</p>
-<li>`IS_RELEASE_VERSION = 1` → 正式版，版本号 `V3.4.0`</li>
-<li>`IS_RELEASE_VERSION = 0` → 补丁版，版本号 `V3.4.0.5251`</li>
-<h2>3. 测试方法</h2>
-<h3>3.1 手动测试 CAN 功能</h3>
-<p><strong>需要设备</strong>:</p>
-<li>周立功 USBCAN-II+ (或其他兼容型号) ×1</li>
-<li>另一个 CAN 节点（如真实 ECU、另一个 CAN 工具、或 CAN 回环连接）</li>
+  Fixed: 上电首次自动激活改成 30 秒
+</code></pre></div>
+
+<h3 id="23">2.3 版本号管理</h3>
+<p>版本号在 <code>version.h</code> 中维护：</p>
+<div><pre><span></span><code><span class="cp"># define VER_MAJOR      3   </span><span class="c1">// 主版本号（大功能变更）</span>
+<span class="cp"># define VER_MINOR      5   </span><span class="c1">// 次版本号（小功能/改进）</span>
+<span class="cp"># define VER_MICRO      0   </span><span class="c1">// 修订号（Bug 修复）</span>
+<span class="cp"># define IS_RELEASE_VERSION (1)   </span><span class="c1">// 1=正式版, 0=补丁版</span>
+<span class="cp"># define PATCH_PACKET   &quot;&quot;        </span><span class="c1">// 补丁包号（仅补丁版有效，正式版为空）</span>
+<span class="cp"># define RELEASE_DATE   &quot;(CXYQK5152.CCTT350.XXXX)&quot;  </span><span class="c1">// 每次发布更新日期编码</span>
+</code></pre></div>
+
+<p><strong>版本号规则</strong>:<br />
+- <code>IS_RELEASE_VERSION = 1</code> → 正式版，版本号 <code>V3.5.0</code><br />
+- <code>IS_RELEASE_VERSION = 0</code> → 补丁版，版本号 <code>V3.5.0.XXXX</code>（XXXX 为补丁包号）</p>
+<h2 id="3">3. 测试方法</h2>
+<h3 id="31-can">3.1 手动测试 CAN 功能</h3>
+<p><strong>需要设备</strong>:<br />
+- 周立功 USBCAN-II+ (或其他兼容型号) ×1<br />
+- 另一个 CAN 节点（如真实 ECU、另一个 CAN 工具、或 CAN 回环连接）</p>
 <p><strong>测试步骤</strong>:</p>
-<li>**连接测试**: 插入 USBCAN 设备 → 启动程序 → 选择设备类型 → 点击连接</li>
-<li>**发送测试**: 设置帧ID（如 `0x123`）、数据（如 `11 22 33 44 55 66 77 88`）、点击发送</li>
-<li>**接收测试**: 使用另一节点发送 CAN 报文，观察接收列表</li>
-<li>**过滤测试**: 设置过滤 ID 范围，验证仅显示范围内/外的报文</li>
-<li>**触发测试**: 配置触发条件（如收到 ID=0x100 时发送 ID=0x200），验证触发行为</li>
-<li>**日志保存**: 收发一段时间后保存日志，检查 TXT 文件格式</li>
-<h3>3.2 回环测试（无外部设备）</h3>
-<p>某些 USBCAN 设备支持内部回环模式（<code class="inline-code">Mode=2</code>），可自收自发验证。</p>
-<h3>3.3 单元测试</h3>
-<p>当前项目不包含单元测试框架。如需添加，建议：</p>
-<li>使用 Qt Test (`QTestLib`) 框架</li>
-<li>或者使用 Google Test</li>
-<li>核心测试点: 过滤逻辑 (`isInRange()`)、触发匹配 (`isTrigger()`)、时间戳转换 (`timeStampToTimeStr()`)</li>
-<h2>4. 调试技巧</h2>
-<h3>4.1 qDebug() 输出</h3>
+<ol>
+<li><strong>连接测试</strong>: 插入 USBCAN 设备 → 启动程序 → 选择设备类型 → 点击连接</li>
+<li><strong>发送测试</strong>: 设置帧ID（如 <code>0x123</code>）、数据（如 <code>11 22 33 44 55 66 77 88</code>）、点击发送</li>
+<li><strong>接收测试</strong>: 使用另一节点发送 CAN 报文，观察接收列表</li>
+<li><strong>过滤测试</strong>: 设置过滤 ID 范围，验证仅显示范围内/外的报文</li>
+<li><strong>触发测试</strong>: 配置触发条件（如收到 ID=0x100 时发送 ID=0x200），验证触发行为</li>
+<li><strong>日志保存</strong>: 收发一段时间后保存日志，检查 TXT 文件格式</li>
+</ol>
+<h3 id="32">3.2 回环测试（无外部设备）</h3>
+<p>某些 USBCAN 设备支持内部回环模式（<code>Mode=2</code>），可自收自发验证。</p>
+<h3 id="33">3.3 单元测试</h3>
+<p>当前项目不包含单元测试框架。如需添加，建议：<br />
+- 使用 Qt Test (<code>QTestLib</code>) 框架<br />
+- 或者使用 Google Test<br />
+- 核心测试点: 过滤逻辑 (<code>isInRange()</code>)、触发匹配 (<code>isTrigger()</code>)、时间戳转换 (<code>timeStampToTimeStr()</code>)</p>
+<h2 id="4">4. 调试技巧</h2>
+<h3 id="41-qdebug">4.1 qDebug() 输出</h3>
 <p>程序在关键路径上有 qDebug 输出：</p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">// 设备连接时
-qDebug("m_devtype:%lu, m_device:%lu, m_chanel:%lu", m_devtype, m_device, m_chanel);
+<div><pre><span></span><code><span class="c1">// 设备连接时</span>
+<span class="n">qDebug</span><span class="p">(</span><span class="s">&quot;m_devtype:%lu, m_device:%lu, m_chanel:%lu&quot;</span><span class="p">,</span><span class="w"> </span><span class="n">m_devtype</span><span class="p">,</span><span class="w"> </span><span class="n">m_device</span><span class="p">,</span><span class="w"> </span><span class="n">m_chanel</span><span class="p">);</span>
 
-// 发送数据时
-qDebug("[Send] sendnum:%lu, intervalms:%dms, ...");
+<span class="c1">// 发送数据时</span>
+<span class="n">qDebug</span><span class="p">(</span><span class="s">&quot;[Send] sendnum:%lu, intervalms:%dms, ...&quot;</span><span class="p">);</span>
 
-// 触发匹配时
-qDebug() &lt;&lt; "[isTrigger] allkey:" &lt;&lt; allkey &lt;&lt; "idkey:" &lt;&lt; idkey;
+<span class="c1">// 触发匹配时</span>
+<span class="n">qDebug</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;[isTrigger] allkey:&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">allkey</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;idkey:&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">idkey</span><span class="p">;</span>
 
-// 许可激活时
-qWarning() &lt;&lt; "[license:activate] The next activation time(ms):" &lt;&lt; auto_timing_msec;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>4.2 使用 Qt Creator 调试</h3>
-<li>以 Debug 模式构建（`CONFIG+=debug`）</li>
-<li>设置断点：在 `slotRecvDataHandle()` 或 `RecvThread::run()` 等关键函数</li>
+<span class="c1">// 许可激活时</span>
+<span class="n">qWarning</span><span class="p">()</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="s">&quot;[license:activate] The next activation time(ms):&quot;</span><span class="w"> </span><span class="o">&lt;&lt;</span><span class="w"> </span><span class="n">auto_timing_msec</span><span class="p">;</span>
+</code></pre></div>
+
+<h3 id="42-qt-creator">4.2 使用 Qt Creator 调试</h3>
+<ol>
+<li>以 Debug 模式构建（<code>CONFIG+=debug</code>）</li>
+<li>设置断点：在 <code>slotRecvDataHandle()</code> 或 <code>RecvThread::run()</code> 等关键函数</li>
 <li>启动调试 (F5)</li>
-<li>观察 `Locals` 和 `Expressions` 窗口查看变量值</li>
-<h3>4.3 打印 CAN 原始数据</h3>
-<p>在 <code class="inline-code">recvthread.cpp</code> 中启用原始数据打印：</p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">#if 1  // 改为 1 启用
-    for (int i = 0; i &lt; rcvLength; ++i) {
-        qWarning("rcvLength:%d, i:%d, id:0x%08x, Data:%02x %02x %02x %02x",
-            rcvLength, i, frameinfo[i].ID, frameinfo[i].Data[0], frameinfo[i].Data[1],
-            frameinfo[i].Data[2], frameinfo[i].Data[3]);
-    }
-#endif</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>4.4 虚拟串口 / CAN 设备模拟器</h3>
-<p>推荐工具：</p>
-<li>**ZCANPRO**: 周立功官方 CAN 测试工具，可独立验证设备是否正常</li>
-<li>**CANTest**: 第三方 CAN 调试工具</li>
-<h2>5. 发布流程</h2>
-<h3>5.1 发布前检查清单</h3>
-<li><input type="checkbox"  disabled> 更新 `version.h` 中的 `VER_MAJOR`, `VER_MINOR`, `VER_MICRO`</li>
-<li><input type="checkbox"  disabled> 更新 `RELEASE_DATE` 编码</li>
-<li><input type="checkbox"  disabled> 设置 `IS_RELEASE_VERSION = 1`</li>
-<li><input type="checkbox"  disabled> 确认 `APP_NAME` 正确</li>
-<li><input type="checkbox"  disabled> Release 模式完整构建通过</li>
-<li><input type="checkbox"  disabled> 插件文件 (`CetLicensePlugin.dll` 等) 已更新到 `plugins/`</li>
-<li><input type="checkbox"  disabled> Release 目录中 `kerneldlls/` 包含最新设备驱动</li>
-<h3>5.2 构建发布包</h3>
-<div class="code-block-wrapper"><pre><code class="language-batch">:: 1. Release 构建
-cd CetCANTestTool\CetCANTestTool
+<li>观察 <code>Locals</code> 和 <code>Expressions</code> 窗口查看变量值</li>
+</ol>
+<h3 id="43-can">4.3 打印 CAN 原始数据</h3>
+<p>在 <code>recvthread.cpp</code> 中启用原始数据打印：</p>
+<div><pre><span></span><code><span class="cp"># if 1  </span><span class="c1">// 改为 1 启用</span>
+<span class="w">    </span><span class="k">for</span><span class="w"> </span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span><span class="w"> </span><span class="n">i</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="n">rcvLength</span><span class="p">;</span><span class="w"> </span><span class="o">++</span><span class="n">i</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">qWarning</span><span class="p">(</span><span class="s">&quot;rcvLength:%d, i:%d, id:0x%08x, Data:%02x %02x %02x %02x&quot;</span><span class="p">,</span>
+<span class="w">            </span><span class="n">rcvLength</span><span class="p">,</span><span class="w"> </span><span class="n">i</span><span class="p">,</span><span class="w"> </span><span class="n">frameinfo</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">ID</span><span class="p">,</span><span class="w"> </span><span class="n">frameinfo</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">Data</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span><span class="w"> </span><span class="n">frameinfo</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">Data</span><span class="p">[</span><span class="mi">1</span><span class="p">],</span>
+<span class="w">            </span><span class="n">frameinfo</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">Data</span><span class="p">[</span><span class="mi">2</span><span class="p">],</span><span class="w"> </span><span class="n">frameinfo</span><span class="p">[</span><span class="n">i</span><span class="p">].</span><span class="n">Data</span><span class="p">[</span><span class="mi">3</span><span class="p">]);</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="cp"># endif</span>
+</code></pre></div>
+
+<h3 id="44-can">4.4 虚拟串口 / CAN 设备模拟器</h3>
+<p>推荐工具：<br />
+- <strong>ZCANPRO</strong>: 周立功官方 CAN 测试工具，可独立验证设备是否正常<br />
+- <strong>CANTest</strong>: 第三方 CAN 调试工具</p>
+<h2 id="5">5. 发布流程</h2>
+<h3 id="51">5.1 发布前检查清单</h3>
+<ul>
+<li>[ ] 更新 <code>version.h</code> 中的 <code>VER_MAJOR</code>, <code>VER_MINOR</code>, <code>VER_MICRO</code></li>
+<li>[ ] 更新 <code>RELEASE_DATE</code> 编码和 <code>PATCH_PACKET</code></li>
+<li>[ ] 设置 <code>IS_RELEASE_VERSION = 1</code>（正式版）</li>
+<li>[ ] 确认 <code>APP_NAME</code> 正确</li>
+<li>[ ] Release 模式完整构建通过</li>
+<li>[ ] 插件文件 (<code>CetLicensePlugin.dll</code> 等) 已更新到 <code>plugins/</code></li>
+<li>[ ] 插件 DLL 更新后同步更新 <code>cettooldlls_hashes.h</code> 中的 SHA256 哈希值</li>
+<li>[ ] Release 目录中 <code>kerneldlls/</code> 包含最新设备驱动</li>
+</ul>
+<h3 id="52">5.2 构建发布包</h3>
+<div><pre><span></span><code><span class="p">:</span><span class="c1">: 1. Release 构建</span>
+<span class="k">cd</span> CetCANTestTool\CetCANTestTool
 qmake CetCANTestTool.pro CONFIG+=release
 mingw32-make -j4
 mingw32-make clean
 
-:: 2. 复制到 Release 目录
-copy release\CetCANTestTool.exe ..\CetCANTestTool-Release\
+<span class="p">:</span><span class="c1">: 2. 复制到 Release 目录</span>
+<span class="k">copy</span> release\CetCANTestTool.exe ..\CetCANTestTool-Release\
 
-:: 3. 部署 Qt 运行时
-cd ..\CetCANTestTool-Release
+<span class="p">:</span><span class="c1">: 3. 部署 Qt 运行时</span>
+<span class="k">cd</span> ..\CetCANTestTool-Release
 windeployqt CetCANTestTool.exe --no-translations
 
-:: 4. 确认文件完整性
-dir *.dll
-dir plugins\
-dir kerneldlls\</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>5.3 使用 windeployqt</h3>
-<div class="code-block-wrapper"><pre><code class="language-batch">:: 基本部署（包含所有必要 DLL）
+<span class="p">:</span><span class="c1">: 4. 确认文件完整性</span>
+<span class="k">dir</span> *.dll
+<span class="k">dir</span> plugins\
+<span class="k">dir</span> kerneldlls\
+</code></pre></div>
+
+<h3 id="53-windeployqt">5.3 使用 windeployqt</h3>
+<div><pre><span></span><code><span class="p">:</span><span class="c1">: 基本部署（包含所有必要 DLL）</span>
 windeployqt CetCANTestTool.exe
 
-:: 精简部署（排除翻译文件）
+<span class="p">:</span><span class="c1">: 精简部署（排除翻译文件）</span>
 windeployqt CetCANTestTool.exe --no-translations
 
-:: 排除编译器运行时（如已单独分发）
-windeployqt CetCANTestTool.exe --no-compiler-runtime</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>5.4 打标签</h3>
-<div class="code-block-wrapper"><pre><code class="language-bash"># 创建发布标签
-git tag -a v3.4.0 -m "发布正式版 V3.4.0"
+<span class="p">:</span><span class="c1">: 排除编译器运行时（如已单独分发）</span>
+windeployqt CetCANTestTool.exe --no-compiler-runtime
+</code></pre></div>
 
-# 推送标签
-git push origin v3.4.0</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>5.5 安装包制作</h3>
-<p>Release 目录结构即可直接使用。如需制作安装包（Inno Setup 等），参见 <code class="inline-code">CetCANTestTool-Setup/</code> 目录。</p>
-<h2>6. 常见修改场景</h2>
-<h3>6.1 如何增加新的波特率</h3>
+<h3 id="54">5.4 打标签</h3>
+<div><pre><span></span><code><span class="c1"># 创建发布标签</span>
+git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v3.5.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;发布正式版 V3.5.0&quot;</span>
+
+<span class="c1"># 推送标签</span>
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v3.5.0
+</code></pre></div>
+
+<h3 id="55">5.5 安装包制作</h3>
+<p>Release 目录结构即可直接使用。如需制作安装包（Inno Setup 等），参见 <code>CetCANTestTool-Setup/</code> 目录。</p>
+<h2 id="6">6. 常见修改场景</h2>
+<h3 id="61">6.1 如何增加新的波特率</h3>
 <p><strong>场景</strong>: 需要支持 33.3 Kbps 波特率</p>
-<p><strong>修改文件</strong>: <code class="inline-code">mainwindow.cpp</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">// 1. 在 g_tim0 / g_tim1 数组中插入新的 Timing 值
-static const QString g_tim0[11]=  // 改为 11
-{
-    "00",       // 1000Kbps
-    // ... 原有值 ...
-    "BF",       // 5Kbps
-    "1C"        // 33.3Kbps ← 新增
-};
+<p><strong>修改文件</strong>: <code>mainwindow.cpp</code></p>
+<div><pre><span></span><code><span class="c1">// 1. 在 g_tim0 / g_tim1 数组中插入新的 Timing 值</span>
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="n">g_tim0</span><span class="p">[</span><span class="mi">11</span><span class="p">]</span><span class="o">=</span><span class="w">  </span><span class="c1">// 改为 11</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;00&quot;</span><span class="p">,</span><span class="w">       </span><span class="c1">// 1000Kbps</span>
+<span class="w">    </span><span class="c1">// ... 原有值 ...</span>
+<span class="w">    </span><span class="s">&quot;BF&quot;</span><span class="p">,</span><span class="w">       </span><span class="c1">// 5Kbps</span>
+<span class="w">    </span><span class="s">&quot;1C&quot;</span><span class="w">        </span><span class="c1">// 33.3Kbps ← 新增</span>
+<span class="p">};</span>
 
-static const QString g_tim1[11]=
-{
-    "14",       // 1000Kbps
-    // ... 原有值 ...
-    "FF",       // 5Kbps
-    "23"        // 33.3Kbps ← 新增
-};</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<p><strong>修改 UI</strong>: 在 Qt Creator 中编辑 <code class="inline-code">mainwindow.ui</code>，在 <code class="inline-code">baudrateComboBox</code> 中添加 "33.3 Kbps"。</p>
-<h3>6.2 如何增加新的设备类型</h3>
-<p><strong>修改文件</strong>: <code class="inline-code">mainwindow.cpp</code> → <code class="inline-code">MainWindow</code> 构造函数中的 <code class="inline-code">m_mapDevtype</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">m_mapDevtype["VCI_NEW_DEVICE"] = NEW_DEVICE_TYPE_CODE;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<p><strong>前置条件</strong>: <code class="inline-code">ControlCAN.h</code> 中必须有对应的设备类型宏定义。</p>
-<h3>6.3 如何修改接收缓存大小</h3>
-<p><strong>修改文件</strong>: <code class="inline-code">recvthread.cpp</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">// 原值
-#define RECV_MAX_NUM 500
+<span class="k">static</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="n">g_tim1</span><span class="p">[</span><span class="mi">11</span><span class="p">]</span><span class="o">=</span>
+<span class="p">{</span>
+<span class="w">    </span><span class="s">&quot;14&quot;</span><span class="p">,</span><span class="w">       </span><span class="c1">// 1000Kbps</span>
+<span class="w">    </span><span class="c1">// ... 原有值 ...</span>
+<span class="w">    </span><span class="s">&quot;FF&quot;</span><span class="p">,</span><span class="w">       </span><span class="c1">// 5Kbps</span>
+<span class="w">    </span><span class="s">&quot;23&quot;</span><span class="w">        </span><span class="c1">// 33.3Kbps ← 新增</span>
+<span class="p">};</span>
+</code></pre></div>
 
-// 修改为需要的值（如 1000）
-#define RECV_MAX_NUM 1000</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<p><strong>注意事项</strong>: 增大该值会增加栈内存占用（每个 <code class="inline-code">VCI_CAN_OBJ</code> 约 28 字节），需确保线程栈空间足够。</p>
-<h3>6.4 如何修改接收轮询间隔</h3>
-<p><strong>修改文件</strong>: <code class="inline-code">recvthread.cpp</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">// 原值 20μs
-#define THREAD_SLEEP_US 20
+<p><strong>修改 UI</strong>: 在 Qt Creator 中编辑 <code>mainwindow.ui</code>，在 <code>baudrateComboBox</code> 中添加 "33.3 Kbps"。</p>
+<h3 id="62">6.2 如何增加新的设备类型</h3>
+<p><strong>修改文件</strong>: <code>mainwindow.cpp</code> → <code>MainWindow</code> 构造函数中的 <code>m_mapDevtype</code></p>
+<div><pre><span></span><code><span class="n">m_mapDevtype</span><span class="p">[</span><span class="s">&quot;VCI_NEW_DEVICE&quot;</span><span class="p">]</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">NEW_DEVICE_TYPE_CODE</span><span class="p">;</span>
+</code></pre></div>
 
-// 修改（如 100μs 降低 CPU 占用）
-#define THREAD_SLEEP_US 100</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
+<p><strong>前置条件</strong>: <code>ControlCAN.h</code> 中必须有对应的设备类型宏定义。</p>
+<h3 id="63">6.3 如何修改接收缓存大小</h3>
+<p><strong>修改文件</strong>: <code>recvthread.cpp</code></p>
+<div><pre><span></span><code><span class="c1">// 原值</span>
+<span class="cp"># define RECV_MAX_NUM 500</span>
+
+<span class="c1">// 修改为需要的值（如 1000）</span>
+<span class="cp"># define RECV_MAX_NUM 1000</span>
+</code></pre></div>
+
+<p><strong>注意事项</strong>: 增大该值会增加栈内存占用（每个 <code>VCI_CAN_OBJ</code> 约 28 字节），需确保线程栈空间足够。</p>
+<h3 id="64">6.4 如何修改接收轮询间隔</h3>
+<p><strong>修改文件</strong>: <code>recvthread.cpp</code></p>
+<div><pre><span></span><code><span class="c1">// 原值 20μs</span>
+<span class="cp"># define THREAD_SLEEP_US 20</span>
+
+<span class="c1">// 修改（如 100μs 降低 CPU 占用）</span>
+<span class="cp"># define THREAD_SLEEP_US 100</span>
+</code></pre></div>
+
 <p><strong>注意事项</strong>: 该值调大可能在高负载时丢失报文（注释中有说明"该值已调试好 不需要改 改大会出 SID命令没有按顺序打印"）。</p>
-<h3>6.5 如何修改报文列表最大行数</h3>
-<p><strong>修改文件</strong>: <code class="inline-code">mainwindow.cpp</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">// 原值 1000 万行
-#define TABLE_MAX_INDEX_ROWS 10000000
+<h3 id="65">6.5 如何修改报文列表最大行数</h3>
+<p><strong>修改文件</strong>: <code>mainwindow.cpp</code></p>
+<div><pre><span></span><code><span class="c1">// 原值 1000 万行</span>
+<span class="cp"># define TABLE_MAX_INDEX_ROWS 10000000</span>
 
-// 修改
-#define TABLE_MAX_INDEX_ROWS 5000000</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<p><strong>逻辑</strong>: 当 <code class="inline-code">m_indexCount > TABLE_MAX_INDEX_ROWS</code> 时自动清空报文列表。</p>
-<h3>6.6 如何添加新的显示列</h3>
+<span class="c1">// 修改</span>
+<span class="cp"># define TABLE_MAX_INDEX_ROWS 5000000</span>
+</code></pre></div>
+
+<p><strong>逻辑</strong>: 当 <code>m_indexCount &gt; TABLE_MAX_INDEX_ROWS</code> 时自动清空报文列表。</p>
+<h3 id="66">6.6 如何添加新的显示列</h3>
 <p><strong>示例</strong>: 在报文列表中添加"通道号"列</p>
-<p><strong>修改文件</strong>: <code class="inline-code">mainwindow.cpp</code></p>
-<li>更新 `setInfoViewHeader()` — 列数 +1，添加表头</li>
-<li>更新 `insertInfoViewCanInfo()` — 添加对应 `QStandardItem`</li>
-<li>更新 `slotSaveLogButton()` — 日志保存时包含新列</li>
-<li>调整列宽定义（`TABLE_XXX_WIDTH`）</li>
-<h3>6.7 如何更换 CAN 驱动厂商</h3>
+<p><strong>修改文件</strong>: <code>mainwindow.cpp</code></p>
+<ol>
+<li>更新 <code>setInfoViewHeader()</code> — 列数 +1，添加表头</li>
+<li>更新 <code>insertInfoViewCanInfo()</code> — 添加对应 <code>QStandardItem</code></li>
+<li>更新 <code>slotSaveLogButton()</code> — 日志保存时包含新列</li>
+<li>调整列宽定义（<code>TABLE_XXX_WIDTH</code>）</li>
+</ol>
+<h3 id="67-can">6.7 如何更换 CAN 驱动厂商</h3>
 <p>如果要从周立功更换为其他厂商（如 PCAN、CANalyst）：</p>
-<li>创建新的 API 封装头文件（替换 `ControlCAN.h`）</li>
-<li>修改 `RecvThread::run()` 和 `SendThread::run()` 中的驱动调用</li>
-<li>修改 `MainWindow::slotConnectButton()` 中的初始化流程</li>
-<li>更新 `.pro` 文件中的链接库</li>
+<ol>
+<li>创建新的 API 封装头文件（替换 <code>ControlCAN.h</code>）</li>
+<li>修改 <code>RecvThread::run()</code> 和 <code>SendThread::run()</code> 中的驱动调用</li>
+<li>修改 <code>MainWindow::slotConnectButton()</code> 中的初始化流程</li>
+<li>更新 <code>.pro</code> 文件中的链接库</li>
+</ol>
 <p>建议先创建一个抽象接口层来解耦驱动依赖。</p>
-<h2>7. 项目文件索引</h2>
-<div class="table-wrapper"><table>
-<tr><th>文件</th><th>行数</th><th>关键内容</th></tr>
-<tr><td>`main.cpp`</td><td>18</td><td>程序入口，高 DPI 设置</td></tr>
-<tr><td>`version.h`</td><td>66</td><td>版本号、编译宏</td></tr>
-<tr><td>`mainwindow.h`</td><td>95</td><td>MainWindow 类声明</td></tr>
-<tr><td>`mainwindow.cpp`</td><td>816</td><td>主窗口全部逻辑</td></tr>
-<tr><td>`recvthread.h`</td><td>32</td><td>RecvThread 类声明</td></tr>
-<tr><td>`recvthread.cpp`</td><td>61</td><td>接收线程循环</td></tr>
-<tr><td>`sendthread.h`</td><td>46</td><td>SendThread 类声明 + SEND_DATA_T</td></tr>
-<tr><td>`sendthread.cpp`</td><td>84</td><td>发送线程循环 + 队列管理</td></tr>
-<tr><td>`filterdialog.h`</td><td>38</td><td>FilterDialog 类声明</td></tr>
-<tr><td>`filterdialog.cpp`</td><td>234</td><td>过滤规则管理</td></tr>
-<tr><td>`triggerdialog.h`</td><td>47</td><td>TriggerDialog 类声明</td></tr>
-<tr><td>`triggerdialog.cpp`</td><td>456</td><td>触发规则管理 + 多帧传输</td></tr>
-<tr><td>`ControlCAN.h`</td><td>193</td><td>周立功 CAN API 声明</td></tr>
-<tr><td>`cetlicenseinterface.h`</td><td>27</td><td>License 插件接口</td></tr>
-<tr><td>`cetupdateinterface.h`</td><td>21</td><td>Update 插件接口</td></tr>
-<tr><td>`cetlogmanagerinterface.h`</td><td>15</td><td>LogManager 插件接口</td></tr>
-<tr><td>`cetprogressinterface.h`</td><td>14</td><td>Progress 插件接口</td></tr>
-</table></div>
-<h2>8. 已知限制与注意事项</h2>
-<li>**只支持 32 位构建**: `ControlCAN.dll` 为 32 位 DLL，不能用于 64 位构建</li>
-<li>**单通道**: 当前仅支持单个 CAN 通道，如需多通道需修改</li>
-<li>**Windows 限定**: 依赖 Windows API (`windows.h`)，不跨平台</li>
-<li>**远程帧不显示**: `slotRecvDataHandle()` 中 `if (info[i].DataLen > 0)` 过滤条件使 DataLen=0 的帧（远程帧）被静默丢弃，不在 UI 中显示</li>
-<li>**线程睡眠精度**: `usleep()` 在 Windows 上的精度约 1ms，微秒级不可靠</li>
-<li>**内存无上限**: 虽然设置了最大行数限制，但在此之前可能已消耗大量内存</li>
-<li>**无自动重连**: 设备断开后不会自动重连，需手动操作</li>
-<li>**线程永不退出**: `RecvThread::run()` 和 `SendThread::run()` 均为 `while(true)` 无限循环，无退出条件。`quit()` 调用无效。线程在首次连接后持续运行直至进程结束，`start()` 在已运行线程上被调用时行为未定义（依赖 Qt 内部保护）</li>
-<hr>
-<h2>附录A：用户操作参考</h2>
-<blockquote><p>以下内容来自用户使用手册，描述各功能操作的预期行为，供维护者验证功能时参考。</p></blockquote>
-<h3>A.1 设备连接操作流程</h3>
+<h3 id="68-dll">6.8 如何更新插件 DLL 哈希</h3>
+<p><strong>修改文件</strong>: <code>cettooldlls_hashes.h</code></p>
+<p>当插件 DLL 更新后，必须同步更新其 SHA256 哈希值，否则 <code>CetToolPluginContext::loadPlugin()</code> 会因校验失败而拒绝加载。</p>
+<div><pre><span></span><code><span class="c1">// 计算新 DLL 的 SHA256 哈希</span>
+<span class="c1">// 可使用 certutil -hashfile CetProductWizard.dll SHA256</span>
+<span class="c1">// 将结果更新到对应的宏定义</span>
+<span class="cp"># define HASH_CetProductWizard_DLL  &quot;新的SHA256哈希值&quot;</span>
+</code></pre></div>
+
+<h2 id="7">7. 项目文件索引</h2>
+<table>
+<thead>
+<tr>
+<th>文件</th>
+<th>行数</th>
+<th>关键内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>main.cpp</code></td>
+<td>18</td>
+<td>程序入口，高 DPI 设置</td>
+</tr>
+<tr>
+<td><code>version.h</code></td>
+<td>66</td>
+<td>版本号、编译宏</td>
+</tr>
+<tr>
+<td><code>mainwindow.h</code></td>
+<td>85</td>
+<td>MainWindow 类声明</td>
+</tr>
+<tr>
+<td><code>mainwindow.cpp</code></td>
+<td>721</td>
+<td>主窗口全部逻辑</td>
+</tr>
+<tr>
+<td><code>cettoolplugincontext.h</code></td>
+<td>64</td>
+<td>插件上下文管理器 + 完整性校验</td>
+</tr>
+<tr>
+<td><code>productwizard.h</code></td>
+<td>85</td>
+<td>产品向导控件（基础版/定制版/全功能版）</td>
+</tr>
+<tr>
+<td><code>recvthread.h</code></td>
+<td>32</td>
+<td>RecvThread 类声明</td>
+</tr>
+<tr>
+<td><code>recvthread.cpp</code></td>
+<td>61</td>
+<td>接收线程循环</td>
+</tr>
+<tr>
+<td><code>sendthread.h</code></td>
+<td>46</td>
+<td>SendThread 类声明 + SEND_DATA_T</td>
+</tr>
+<tr>
+<td><code>sendthread.cpp</code></td>
+<td>84</td>
+<td>发送线程循环 + 队列管理</td>
+</tr>
+<tr>
+<td><code>filterdialog.h</code></td>
+<td>38</td>
+<td>FilterDialog 类声明</td>
+</tr>
+<tr>
+<td><code>filterdialog.cpp</code></td>
+<td>234</td>
+<td>过滤规则管理</td>
+</tr>
+<tr>
+<td><code>triggerdialog.h</code></td>
+<td>47</td>
+<td>TriggerDialog 类声明</td>
+</tr>
+<tr>
+<td><code>triggerdialog.cpp</code></td>
+<td>456</td>
+<td>触发规则管理 + 多帧传输</td>
+</tr>
+<tr>
+<td><code>ControlCAN.h</code></td>
+<td>193</td>
+<td>周立功 CAN API 声明</td>
+</tr>
+<tr>
+<td><code>cetlicenseinterface.h</code></td>
+<td>26</td>
+<td>License 插件接口</td>
+</tr>
+<tr>
+<td><code>cetupdateinterface.h</code></td>
+<td>21</td>
+<td>Update 插件接口</td>
+</tr>
+<tr>
+<td><code>cetlogmanagerinterface.h</code></td>
+<td>15</td>
+<td>LogManager 插件接口</td>
+</tr>
+<tr>
+<td><code>cetprogressinterface.h</code></td>
+<td>14</td>
+<td>Progress 插件接口</td>
+</tr>
+<tr>
+<td><code>cettooldlls_hashes.h</code></td>
+<td>-</td>
+<td>插件 DLL SHA256 哈希预存值</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8">8. 已知限制与注意事项</h2>
+<ol>
+<li><strong>只支持 32 位构建</strong>: <code>ControlCAN.dll</code> 为 32 位 DLL，不能用于 64 位构建</li>
+<li><strong>单通道</strong>: 当前仅支持单个 CAN 通道，如需多通道需修改</li>
+<li><strong>Windows 限定</strong>: 依赖 Windows API (<code>windows.h</code>)，不跨平台</li>
+<li><strong>远程帧不显示</strong>: <code>slotRecvDataHandle()</code> 中 <code>if (info[i].DataLen &gt; 0)</code> 过滤条件使 DataLen=0 的帧（远程帧）被静默丢弃，不在 UI 中显示</li>
+<li><strong>线程睡眠精度</strong>: <code>usleep()</code> 在 Windows 上的精度约 1ms，微秒级不可靠</li>
+<li><strong>内存无上限</strong>: 虽然设置了最大行数限制，但在此之前可能已消耗大量内存</li>
+<li><strong>无自动重连</strong>: 设备断开后不会自动重连，需手动操作</li>
+<li><strong>线程永不退出</strong>: <code>RecvThread::run()</code> 和 <code>SendThread::run()</code> 均为 <code>while(true)</code> 无限循环，无退出条件。<code>quit()</code> 调用无效。线程在首次连接后持续运行直至进程结束，<code>start()</code> 在已运行线程上被调用时行为未定义（依赖 Qt 内部保护）</li>
+</ol>
+<hr />
+<h2 id="a">附录A：用户操作参考</h2>
+<blockquote>
+<p>以下内容来自用户使用手册，描述各功能操作的预期行为，供维护者验证功能时参考。</p>
+</blockquote>
+<h3 id="a1">A.1 设备连接操作流程</h3>
+<ol>
 <li>左侧"设备参数"区域选择设备类型、设备索引、CAN 通道</li>
 <li>在"初始化参数"区域配置 AccCode/AccMask/滤波方式/模式/波特率</li>
-<li>波特率选择后 Timing0/Timing1 自动填充（通过 `slotBaudrateIndex`）</li>
+<li>波特率选择后 Timing0/Timing1 自动填充（通过 <code>slotBaudrateIndex</code>）</li>
 <li>点击"连接"按钮 → 成功后变为"断开"，参数区域锁定，CAN 自动启动</li>
 <li>失败弹出错误对话框，检查设备插入、驱动安装、索引/通道配置</li>
-<h3>A.2 激活流程</h3>
-<li>软件启动后 **30 秒**自动进行首次授权检测</li>
+</ol>
+<h3 id="a2">A.2 激活流程</h3>
+<ul>
+<li>软件启动后 <strong>30 秒</strong>自动进行首次授权检测</li>
 <li>激活成功：主界面正常可用，标题栏显示版本号</li>
 <li>未激活/已到期：主界面整体禁用，标题栏显示"已到期"</li>
-<li>手动激活：菜单 **授权 → 激活**（需要联网）</li>
-<h3>A.3 界面操作速查</h3>
-<div class="table-wrapper"><table>
-<tr><th>操作</th><th>说明</th></tr>
-<tr><td><strong>清空报文</strong></td><td>清空报文列表和收发计数</td></tr>
-<tr><td><strong>清空计数</strong></td><td>仅清零状态栏的收发计数，不清空列表</td></tr>
-<tr><td><strong>复位CAN</strong></td><td>VCI_ResetCAN → VCI_StartCAN，用于总线异常恢复</td></tr>
-<tr><td><strong>停止/启动CAN</strong></td><td>暂停或恢复收发（不断开设备连接）</td></tr>
-<tr><td><strong>隐藏发送帧</strong></td><td>控制是否在报文列表中显示已发送的帧</td></tr>
-<tr><td><strong>界面主题</strong></td><td>菜单 `样式` 中切换 Windows 系统样式</td></tr>
-<tr><td><strong>退出</strong></td><td>关闭窗口时弹出确认对话框</td></tr>
-</table></div>
-<h3>A.4 过滤功能验证要点</h3>
+<li>手动激活：菜单 <strong>授权 → 激活</strong>（需要联网）</li>
+</ul>
+<h3 id="a3">A.3 界面操作速查</h3>
+<table>
+<thead>
+<tr>
+<th>操作</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>清空报文</strong></td>
+<td>清空报文列表和收发计数</td>
+</tr>
+<tr>
+<td><strong>清空计数</strong></td>
+<td>仅清零状态栏的收发计数，不清空列表</td>
+</tr>
+<tr>
+<td><strong>复位CAN</strong></td>
+<td>VCI_ResetCAN → VCI_StartCAN，用于总线异常恢复</td>
+</tr>
+<tr>
+<td><strong>停止/启动CAN</strong></td>
+<td>暂停或恢复收发（不断开设备连接）</td>
+</tr>
+<tr>
+<td><strong>隐藏发送帧</strong></td>
+<td>控制是否在报文列表中显示已发送的帧</td>
+</tr>
+<tr>
+<td><strong>界面主题</strong></td>
+<td>菜单 <code>样式</code> 中切换 Windows 系统样式</td>
+</tr>
+<tr>
+<td><strong>退出</strong></td>
+<td>关闭窗口时弹出确认对话框</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a4">A.4 过滤功能验证要点</h3>
+<ol>
 <li>验证三种过滤模式（不过滤/黑名单/白名单）均正确工作</li>
 <li>验证100条规则上限</li>
-<li>验证 `.filter` 文件导入导出的 CSV 格式正确性</li>
+<li>验证 <code>.filter</code> 文件导入导出的 CSV 格式正确性</li>
 <li>验证取消操作后规则回滚到上次确认状态</li>
-<h3>A.5 触发功能验证要点</h3>
+</ol>
+<h3 id="a5">A.5 触发功能验证要点</h3>
+<ol>
 <li>验证触发模式开关控制 UI 启用/禁用</li>
-<li>验证四种匹配键的优先级逻辑（allkey > idkey > contentkey > typeformatkey）</li>
-<li>验证多帧触发数据 (>8字节) 的 ISO 15765-2 分帧逻辑</li>
-<li>验证触发规则持久化到 `./USER_FILE/triggerset.csv`</li>
-<li>验证100条规则上限和空值校验</li><div class="footer">📄 文档转换 &middot; 笔名 CetXiyuan</div></div><div class="toast" id="toast"></div><script>function copyAll(){var t=document.getElementById("doc-content").innerText;navigator.clipboard.writeText(t).then(function(){showToast("\u2705 \u5df2\u590d\u5236\u5168\u6587")})}function copyCode(e){var t=e.parentElement.querySelector("code").innerText;navigator.clipboard.writeText(t).then(function(){e.textContent="\u2705 \u5df2\u590d\u5236";setTimeout(function(){e.textContent="\ud83d\udccb \u590d\u5236"},1500)})}function showToast(e){var t=document.getElementById("toast");t.textContent=e;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2e3)}</script></body></html>
+<li>验证四种匹配键的优先级逻辑（allkey &gt; idkey &gt; contentkey &gt; typeformatkey）</li>
+<li>验证多帧触发数据 (&gt;8字节) 的 ISO 15765-2 分帧逻辑</li>
+<li>验证触发规则持久化到 <code>./USER_FILE/triggerset.csv</code></li>
+<li>验证100条规则上限和空值校验</li>
+</ol>
+  </div>
+  <div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+<script>
+hljs.highlightAll();
+
+// Add per-block copy buttons
+document.querySelectorAll('#doc-content pre').forEach(function(pre) {
+  var btn = document.createElement('button');
+  btn.className = 'code-copy-btn';
+  btn.textContent = '📋 复制';
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code');
+    navigator.clipboard.writeText(code ? code.innerText : pre.innerText).then(function() {
+      btn.textContent = '✅ 已复制';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = '📋 复制';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+  pre.appendChild(btn);
+});
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(function() { t.style.display = 'none'; }, 2000);
+}
+
+function copyAll() {
+  var content = document.getElementById('doc-content');
+  // Walk text nodes, preserve structure
+  function extractText(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+    if (node.nodeName === 'BUTTON') return '';
+    if (node.nodeName === 'BR') return '\n';
+    var block = ['P','DIV','H1','H2','H3','H4','H5','H6','LI','TR','BLOCKQUOTE','PRE','HR'];
+    var parts = [];
+    node.childNodes.forEach(function(c) { parts.push(extractText(c)); });
+    var text = parts.join('');
+    if (block.indexOf(node.nodeName) !== -1) text = text.trimEnd() + '\n';
+    return text;
+  }
+  var text = extractText(content).replace(/\n{3,}/g, '\n\n').trim();
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.getElementById('copyAllBtn');
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    showToast('✅ 已复制全文');
+    setTimeout(function() {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

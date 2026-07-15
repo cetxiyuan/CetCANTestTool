@@ -1,6 +1,6 @@
 # CetCANTestTool 维护者指南
 
-> 版本: V3.4.0 | 维护者: CetXiyuan
+> 版本: V3.5.0 | 维护者: CetXiyuan
 
 ## 1. 代码风格规范
 
@@ -104,15 +104,16 @@ master (或 main) —— 稳定发布分支
 
 ```cpp
 #define VER_MAJOR      3   // 主版本号（大功能变更）
-#define VER_MINOR      4   // 次版本号（小功能/改进）
+#define VER_MINOR      5   // 次版本号（小功能/改进）
 #define VER_MICRO      0   // 修订号（Bug 修复）
 #define IS_RELEASE_VERSION (1)   // 1=正式版, 0=补丁版
-#define RELEASE_DATE   "(CXYQK5152.CCTT340.G631)"
+#define PATCH_PACKET   ""        // 补丁包号（仅补丁版有效，正式版为空）
+#define RELEASE_DATE   "(CXYQK5152.CCTT350.XXXX)"  // 每次发布更新日期编码
 ```
 
 **版本号规则**:
-- `IS_RELEASE_VERSION = 1` → 正式版，版本号 `V3.4.0`
-- `IS_RELEASE_VERSION = 0` → 补丁版，版本号 `V3.4.0.5251`
+- `IS_RELEASE_VERSION = 1` → 正式版，版本号 `V3.5.0`
+- `IS_RELEASE_VERSION = 0` → 补丁版，版本号 `V3.5.0.XXXX`（XXXX 为补丁包号）
 
 ## 3. 测试方法
 
@@ -194,11 +195,12 @@ qWarning() << "[license:activate] The next activation time(ms):" << auto_timing_
 ### 5.1 发布前检查清单
 
 - [ ] 更新 `version.h` 中的 `VER_MAJOR`, `VER_MINOR`, `VER_MICRO`
-- [ ] 更新 `RELEASE_DATE` 编码
-- [ ] 设置 `IS_RELEASE_VERSION = 1`
+- [ ] 更新 `RELEASE_DATE` 编码和 `PATCH_PACKET`
+- [ ] 设置 `IS_RELEASE_VERSION = 1`（正式版）
 - [ ] 确认 `APP_NAME` 正确
 - [ ] Release 模式完整构建通过
 - [ ] 插件文件 (`CetLicensePlugin.dll` 等) 已更新到 `plugins/`
+- [ ] 插件 DLL 更新后同步更新 `cettooldlls_hashes.h` 中的 SHA256 哈希值
 - [ ] Release 目录中 `kerneldlls/` 包含最新设备驱动
 
 ### 5.2 构建发布包
@@ -240,10 +242,10 @@ windeployqt CetCANTestTool.exe --no-compiler-runtime
 
 ```bash
 # 创建发布标签
-git tag -a v3.4.0 -m "发布正式版 V3.4.0"
+git tag -a v3.5.0 -m "发布正式版 V3.5.0"
 
 # 推送标签
-git push origin v3.4.0
+git push origin v3.5.0
 ```
 
 ### 5.5 安装包制作
@@ -353,14 +355,29 @@ m_mapDevtype["VCI_NEW_DEVICE"] = NEW_DEVICE_TYPE_CODE;
 
 建议先创建一个抽象接口层来解耦驱动依赖。
 
+### 6.8 如何更新插件 DLL 哈希
+
+**修改文件**: `cettooldlls_hashes.h`
+
+当插件 DLL 更新后，必须同步更新其 SHA256 哈希值，否则 `CetToolPluginContext::loadPlugin()` 会因校验失败而拒绝加载。
+
+```cpp
+// 计算新 DLL 的 SHA256 哈希
+// 可使用 certutil -hashfile CetProductWizard.dll SHA256
+// 将结果更新到对应的宏定义
+#define HASH_CetProductWizard_DLL  "新的SHA256哈希值"
+```
+
 ## 7. 项目文件索引
 
 | 文件 | 行数 | 关键内容 |
 |------|------|----------|
 | `main.cpp` | 18 | 程序入口，高 DPI 设置 |
 | `version.h` | 66 | 版本号、编译宏 |
-| `mainwindow.h` | 95 | MainWindow 类声明 |
-| `mainwindow.cpp` | 816 | 主窗口全部逻辑 |
+| `mainwindow.h` | 85 | MainWindow 类声明 |
+| `mainwindow.cpp` | 721 | 主窗口全部逻辑 |
+| `cettoolplugincontext.h` | 64 | 插件上下文管理器 + 完整性校验 |
+| `productwizard.h` | 85 | 产品向导控件（基础版/定制版/全功能版） |
 | `recvthread.h` | 32 | RecvThread 类声明 |
 | `recvthread.cpp` | 61 | 接收线程循环 |
 | `sendthread.h` | 46 | SendThread 类声明 + SEND_DATA_T |
@@ -370,10 +387,11 @@ m_mapDevtype["VCI_NEW_DEVICE"] = NEW_DEVICE_TYPE_CODE;
 | `triggerdialog.h` | 47 | TriggerDialog 类声明 |
 | `triggerdialog.cpp` | 456 | 触发规则管理 + 多帧传输 |
 | `ControlCAN.h` | 193 | 周立功 CAN API 声明 |
-| `cetlicenseinterface.h` | 27 | License 插件接口 |
+| `cetlicenseinterface.h` | 26 | License 插件接口 |
 | `cetupdateinterface.h` | 21 | Update 插件接口 |
 | `cetlogmanagerinterface.h` | 15 | LogManager 插件接口 |
 | `cetprogressinterface.h` | 14 | Progress 插件接口 |
+| `cettooldlls_hashes.h` | - | 插件 DLL SHA256 哈希预存值 |
 
 ## 8. 已知限制与注意事项
 

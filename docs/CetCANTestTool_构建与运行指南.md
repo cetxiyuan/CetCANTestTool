@@ -1,6 +1,6 @@
 # CetCANTestTool 构建与运行指南
 
-> 版本: V3.4.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows
+> 版本: V3.5.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows
 
 ## 1. 环境要求
 
@@ -57,7 +57,9 @@ CetCANTestTool/
 │   │   ├── mainwindow.cpp
 │   │   ├── mainwindow.ui
 │   │   ├── mainwindow.pri
-│   │   └── *.h              # 插件接口
+│   │   ├── cettoolplugincontext.h  # 插件上下文管理
+│   │   ├── productwizard.h         # 产品向导
+│   │   └── cet*interface.h         # 插件接口
 │   ├── thread/              # 线程模块
 │   │   ├── recvthread.h/cpp
 │   │   ├── sendthread.h/cpp
@@ -328,8 +330,8 @@ C:\Qt\Tools\QtCreator\          <- IDE
 ## 附录C：运行验证与首次启动
 
 **正常启动标志**：
-- 主窗口出现，标题栏显示 `CAN测试工具 V3.4.x ...`
-- 若插件已部署，30 秒后触发授权检测
+- 主窗口出现，标题栏显示 `CAN测试工具 V3.5.x ...`
+- 若插件已部署，启动后由 CetToolPluginContext 触发授权检测
 - 激活成功后 centralWidget 可用
 
 **启动故障排查**：

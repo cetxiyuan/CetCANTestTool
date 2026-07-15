@@ -20,9 +20,10 @@ os.makedirs(OUT_DIR, exist_ok=True)
 os.makedirs(ASSETS_DIR, exist_ok=True)
 
 MD_FILES = [
-    '开发环境搭建指南.md',
-    '软件架构和功能模块说明.md',
-    '用户使用手册.md',
+    'CetCANTestTool_架构设计.md',
+    'CetCANTestTool_API参考.md',
+    'CetCANTestTool_构建与运行指南.md',
+    'CetCANTestTool_维护者指南.md',
 ]
 
 HTML_TEMPLATE = '''\

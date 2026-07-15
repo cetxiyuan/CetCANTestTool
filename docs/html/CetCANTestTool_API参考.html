@@ -1,364 +1,1072 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>CetCANTestTool API 参考 - CetCANTestTool</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css"><script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"><!-- --></script><script>hljs.highlightAll();</script><style>*{box-sizing:border-box;margin:0;padding:0}body{background:#fafafa;color:#3b3f46;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans SC","Microsoft YaHei",sans-serif;line-height:1.7}#doc-content{max-width:1000px;margin:0 auto;padding:40px 30px 60px;background:#fff}h1{font-size:2em;color:#1e2a3e;margin:.6em 0 .3em;padding-bottom:.3em;border-bottom:2px solid #e2e8f0}h2{font-size:1.5em;color:#1e2a3e;margin:1.2em 0 .4em;padding-bottom:.2em;border-bottom:1px solid #e2e8f0}h3{font-size:1.25em;color:#2c3e50;margin:1em 0 .3em}h4{font-size:1.1em;color:#34495e;margin:.8em 0 .2em}p{margin:.5em 0}blockquote{margin:1em 0;padding:.5em 1em;border-left:4px solid #5b9bd5;background:#f6f8fa;color:#555}hr{border:none;border-top:1px solid #e2e8f0;margin:1.5em 0}li{margin:.2em 0 .2em 1.5em}#doc-content code:not(pre code){background:#f0f4f8!important;color:#c7254e!important;padding:.1em .4em;border-radius:3px;font-size:.9em;font-family:Consolas,Menlo,Monaco,monospace}#doc-content pre code{color:#abb2bf;font-size:.9em;line-height:1.5}pre{margin:1em 0;border-radius:6px;overflow-x:auto}.code-block-wrapper{position:relative}.copy-btn{position:absolute;top:8px;right:8px;padding:4px 10px;font-size:.8em;background:rgba(255,255,255,.12);color:#abb2bf;border:1px solid rgba(255,255,255,.15);border-radius:4px;cursor:pointer;font-family:inherit}.copy-btn:hover{background:rgba(255,255,255,.22);color:#fff}.table-wrapper{overflow-x:auto;margin:1em 0}table{border-collapse:collapse;width:100%;font-size:.92em}th,td{padding:8px 12px;border:1px solid #e2e8f0;text-align:left}th{background:#f6f8fa;font-weight:600;color:#1e2a3e}tr:nth-child(even){background:#fafbfc}tr:hover{background:#f0f4f8}.copy-all-btn{display:inline-block;padding:8px 20px;font-size:.9em;background:#5b9bd5;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;margin-bottom:1em}.copy-all-btn:hover{background:#4a8bc5}.header-bar{display:flex;justify-content:flex-end;align-items:center}.toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:#2d2d2d;color:#fff;padding:10px 24px;border-radius:8px;font-size:.9em;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none}.toast.show{opacity:1}.footer{text-align:center;color:#999;font-size:.85em;margin-top:40px;padding-top:20px;border-top:1px solid #e2e8f0}input[type=checkbox]{margin-right:.3em}@media(max-width:768px){#doc-content{padding:15px 10px}table{font-size:.8em}th,td{padding:4px 6px}}</style></head><body><div id="doc-content"><div class="header-bar"><button class="copy-all-btn" onclick="copyAll()">📄 Copy 全文</button></div><h1>CetCANTestTool API 参考</h1>
-<blockquote><p>版本: V3.4.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API</p></blockquote>
-<h2>1. 全局宏定义</h2>
-<h3>1.1 版本宏 (`version.h`)</h3>
-<div class="code-block-wrapper"><pre><code class="language-cpp">#define APP_NAME            "CetCANTestTool"
-#define VER_MAJOR           3
-#define VER_MINOR           4
-#define VER_MICRO           0
-#define IS_RELEASE_VERSION  (1)
-#define APP_VERSION         VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)
-#define COMPANY_NAME        "CetXiyuan"
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CetCANTestTool API 参考</title>
+<link rel="stylesheet"
+  href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/cpp.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/c.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/python.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/bash.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/json.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/yaml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/xml.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  font-size: 15px;
+  line-height: 1.8;
+  color: #1e2a3e;
+  background: #fafafa;
+}
+.page-wrapper {
+  max-width: 1000px;
+  margin: 0 auto;
+  background: #ffffff;
+  min-height: 100vh;
+  padding: 48px 56px 72px;
+  position: relative;
+}
+@media (max-width: 700px) {
+  .page-wrapper { padding: 24px 16px 56px; }
+}
 
-// 版本比较
-#define VERSION_CHECK(major, minor, micro)  ((major&lt;&lt;16)|(minor&lt;&lt;8)|(micro&lt;&lt;0))
-#define VERSION_STRING(major, minor, micro) __STR(major) "." __STR(minor) "." __STR(micro)</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h2>2. ControlCAN API（外部库）</h2>
-<blockquote><p>头文件: `includes/ControlCAN.h` | 动态库: `ControlCAN.dll`</p></blockquote>
-<h3>2.1 设备类型枚举</h3>
-<div class="code-block-wrapper"><pre><code class="language-cpp">#define VCI_USBCAN1     3   // USBCAN-I / USBCAN-I+
-#define VCI_USBCAN2     4   // USBCAN-II / USBCAN-II+
-#define VCI_USBCAN2A    4   // USBCAN-2A
-#define VCI_USBCAN_E_U  20  // USBCAN-E-U
-#define VCI_USBCAN_2E_U 21  // USBCAN-2E-U
-// ... 更多设备类型共 30 种</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>2.2 错误码</h3>
-<div class="code-block-wrapper"><pre><code class="language-cpp">#define ERR_CAN_OVERFLOW    0x0001  // CAN控制器内部FIFO溢出
-#define ERR_CAN_ERRALARM    0x0002  // CAN控制器错误报警
-#define ERR_CAN_PASSIVE     0x0004  // CAN控制器消极错误
-#define ERR_CAN_LOSE        0x0008  // CAN控制器仲裁丢失
-#define ERR_CAN_BUSERR      0x0010  // CAN控制器总线错误
-#define ERR_CAN_BUSOFF      0x0020  // 总线关闭错误
-#define ERR_DEVICEOPENED    0x0100  // 设备已经打开
-#define ERR_DEVICEOPEN      0x0200  // 打开设备错误
-#define ERR_DEVICENOTOPEN   0x0400  // 设备没有打开
-#define ERR_BUFFEROVERFLOW  0x0800  // 缓冲区溢出
-#define ERR_DEVICENOTEXIST  0x1000  // 此设备不存在
-#define ERR_LOADKERNELDLL   0x2000  // 装载动态库失败
-#define ERR_CMDFAILED       0x4000  // 执行命令失败
-#define ERR_BUFFERCREATE    0x8000  // 内存不足</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>2.3 函数返回值</h3>
-<div class="code-block-wrapper"><pre><code class="language-cpp">#define STATUS_OK   1   // 操作成功
-#define STATUS_ERR  0   // 操作失败</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>2.4 核心数据结构</h3>
-<h4>VCI_CAN_OBJ（CAN 信息帧）</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">typedef struct _VCI_CAN_OBJ {
-    UINT  ID;           // CAN 帧 ID
-    UINT  TimeStamp;    // 时间戳（0.1ms 单位）
-    BYTE  TimeFlag;     // 时间标识
-    BYTE  SendType;     // 发送类型（0=正常 1=单次 2=自发自收 3=单次自发自收）
-    BYTE  RemoteFlag;   // 远程帧标识（0=数据帧 1=远程帧）
-    BYTE  ExternFlag;   // 扩展帧标识（0=标准帧 1=扩展帧）
-    BYTE  DataLen;      // 数据长度 (0-8)
-    BYTE  Data[8];      // 数据字节
-    BYTE  Reserved[3];  // 保留
-} VCI_CAN_OBJ;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>VCI_INIT_CONFIG（CAN 初始化配置）</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">typedef struct _VCI_INIT_CONFIG {
-    DWORD AccCode;      // 验收码
-    DWORD AccMask;      // 屏蔽码
-    DWORD Reserved;     // 保留
-    UCHAR Filter;       // 过滤方式 (0=单滤波 1=双滤波)
-    UCHAR Timing0;      // 波特率定时器 0
-    UCHAR Timing1;      // 波特率定时器 1
-    UCHAR Mode;         // 工作模式 (0=正常 1=只听)
-} VCI_INIT_CONFIG;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>VCI_BOARD_INFO（设备信息）</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">typedef struct _VCI_BOARD_INFO {
-    USHORT hw_Version;          // 硬件版本
-    USHORT fw_Version;          // 固件版本
-    USHORT dr_Version;          // 驱动版本
-    USHORT in_Version;          // 接口版本
-    USHORT irq_Num;             // IRQ 号
-    BYTE   can_Num;             // CAN 通道数
-    CHAR   str_Serial_Num[20];  // 序列号
-    CHAR   str_hw_Type[40];     // 硬件类型
-    USHORT Reserved[4];         // 保留
-} VCI_BOARD_INFO;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>VCI_ERR_INFO（错误信息）</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">typedef struct _VCI_ERR_INFO {
-    UINT  ErrCode;              // 错误码
-    BYTE  Passive_ErrData[3];   // 被动错误数据
-    BYTE  ArLost_ErrData;       // 仲裁丢失数据
-} VCI_ERR_INFO;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>VCI_CAN_STATUS（CAN 状态）</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">typedef struct _VCI_CAN_STATUS {
-    UCHAR ErrInterrupt;   // 错误中断
-    UCHAR regMode;        // 模式寄存器
-    UCHAR regStatus;      // 状态寄存器
-    UCHAR regALCapture;   // 仲裁丢失捕获
-    UCHAR regECCapture;   // 错误捕获
-    UCHAR regEWLimit;     // 错误警告限制
-    UCHAR regRECounter;   // 接收错误计数器
-    UCHAR regTECounter;   // 发送错误计数器
-    DWORD Reserved;       // 保留
-} VCI_CAN_STATUS;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>VCI_FILTER_RECORD（过滤记录）</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">typedef struct _VCI_FILTER_RECORD {
-    DWORD ExtFrame;   // 是否为扩展帧
-    DWORD Start;      // 起始 ID
-    DWORD End;        // 结束 ID
-} VCI_FILTER_RECORD;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>VCI_AUTO_SEND_OBJ（自动发送配置）</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">typedef struct _VCI_AUTO_SEND_OBJ {
-    BYTE        Enable;    // 使能
-    BYTE        Index;     // 报文编号 (最大 32)
-    DWORD       Interval;  // 发送间隔(ms)
-    VCI_CAN_OBJ obj;       // 报文内容
-} VCI_AUTO_SEND_OBJ;</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>2.5 API 函数一览</h3>
-<div class="code-block-wrapper"><pre><code class="language-cpp">// 设备管理
-DWORD VCI_OpenDevice(DWORD DeviceType, DWORD DeviceInd, DWORD Reserved);
-DWORD VCI_CloseDevice(DWORD DeviceType, DWORD DeviceInd);
+/* ── Copy-all button ── */
+.copy-all-btn {
+  position: fixed;
+  top: 18px;
+  right: 24px;
+  background: #0969da;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 18px;
+  font-size: 13px;
+  cursor: pointer;
+  z-index: 999;
+  transition: background 0.15s;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.18);
+}
+.copy-all-btn:hover { background: #0757ba; }
+.copy-all-btn.copied { background: #1a7f37; }
+@media (max-width: 700px) {
+  .copy-all-btn { top: 10px; right: 10px; padding: 5px 12px; font-size: 12px; }
+}
 
-// CAN 初始化与控制
-DWORD VCI_InitCAN(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd, PVCI_INIT_CONFIG pInitConfig);
-DWORD VCI_StartCAN(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd);
-DWORD VCI_ResetCAN(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd);
+/* ── Toast ── */
+#toast {
+  display: none;
+  position: fixed;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1a7f37;
+  color: #fff;
+  padding: 10px 28px;
+  border-radius: 8px;
+  font-size: 14px;
+  z-index: 9999;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2);
+  pointer-events: none;
+}
 
-// 数据收发
-ULONG VCI_Transmit(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd, PVCI_CAN_OBJ pSend, ULONG Len);
-ULONG VCI_Receive(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd, PVCI_CAN_OBJ pReceive, ULONG Len, INT WaitTime);
+/* ── Typography ── */
+#doc-content h1 {
+  font-size: 1.9em;
+  font-weight: 700;
+  color: #0d1b2e;
+  margin: 0 0 24px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e2e8f0;
+}
+#doc-content h2 {
+  font-size: 1.4em;
+  font-weight: 600;
+  color: #1e2a3e;
+  margin: 40px 0 14px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+}
+#doc-content h3 {
+  font-size: 1.15em;
+  font-weight: 600;
+  color: #2d3a4e;
+  margin: 28px 0 10px;
+}
+#doc-content h4 {
+  font-size: 1.0em;
+  font-weight: 600;
+  color: #3b4a5e;
+  margin: 20px 0 8px;
+}
+#doc-content p {
+  margin: 0 0 14px;
+  color: #3b3f46;
+}
+#doc-content ul, #doc-content ol {
+  margin: 0 0 14px 1.6em;
+  color: #3b3f46;
+}
+#doc-content li { margin-bottom: 4px; }
+#doc-content blockquote {
+  margin: 16px 0;
+  padding: 10px 18px;
+  background: #f6f8fa;
+  border-left: 4px solid #0969da;
+  border-radius: 0 6px 6px 0;
+  color: #4a5568;
+  font-size: 0.95em;
+}
+#doc-content blockquote p { margin: 0; }
+#doc-content hr {
+  border: none;
+  border-top: 1px solid #e2e8f0;
+  margin: 32px 0;
+}
+#doc-content strong { color: #0d1b2e; }
+#doc-content a { color: #0969da; text-decoration: none; }
+#doc-content a:hover { text-decoration: underline; }
 
-// 状态查询
-DWORD VCI_ReadBoardInfo(DWORD DeviceType, DWORD DeviceInd, PVCI_BOARD_INFO pInfo);
-DWORD VCI_ReadErrInfo(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd, PVCI_ERR_INFO pErrInfo);
-DWORD VCI_ReadCANStatus(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd, PVCI_CAN_STATUS pCANStatus);
+/* ── Inline code ── */
+#doc-content code:not(pre code) {
+  background: #f0f4f8 !important;
+  color: #c7254e !important;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.88em;
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+}
 
-// 辅助
-ULONG VCI_GetReceiveNum(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd);
-DWORD VCI_ClearBuffer(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd);
-DWORD VCI_GetReference(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd, DWORD RefType, PVOID pData);
-DWORD VCI_SetReference(DWORD DeviceType, DWORD DeviceInd, DWORD CANInd, DWORD RefType, PVOID pData);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h2>3. 核心类 API</h2>
-<h3>3.1 MainWindow</h3>
-<p><strong>文件</strong>: <code class="inline-code">mainwindow/mainwindow.h</code> | <strong>继承</strong>: <code class="inline-code">QMainWindow</code></p>
+/* ── Code blocks ── */
+#doc-content pre {
+  position: relative;
+  margin: 16px 0 20px;
+  border-radius: 8px;
+  overflow-x: auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+#doc-content pre code {
+  font-family: "Cascadia Code", "Fira Code", "Consolas", monospace;
+  font-size: 0.875em;
+  line-height: 1.65;
+  padding: 18px 20px !important;
+  display: block;
+  color: #abb2bf;   /* default for unrecognized languages */
+}
+
+/* ── Per-block copy button ── */
+.code-copy-btn {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  background: rgba(255,255,255,0.12);
+  color: #cdd6f4;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 5px;
+  padding: 3px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s;
+  z-index: 10;
+}
+.code-copy-btn:hover { background: rgba(255,255,255,0.22); }
+.code-copy-btn.copied { background: rgba(26,127,55,0.7); color: #fff; border-color: transparent; }
+
+/* ── Tables ── */
+#doc-content table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 16px 0 20px;
+  font-size: 0.92em;
+  background: #fff;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.07);
+}
+#doc-content th {
+  background: #f6f8fa;
+  color: #1e2a3e;
+  font-weight: 600;
+  padding: 10px 14px;
+  border: 1px solid #e2e8f0;
+  text-align: left;
+}
+#doc-content td {
+  padding: 9px 14px;
+  border: 1px solid #e2e8f0;
+  color: #3b3f46;
+  vertical-align: top;
+}
+#doc-content tr:nth-child(even) td { background: #f9fafb; }
+
+/* ── Footer ── */
+.doc-footer {
+  margin-top: 56px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+  text-align: center;
+  font-size: 12px;
+  color: #8a9ab0;
+}
+</style>
+</head>
+<body>
+<button class="copy-all-btn" id="copyAllBtn" onclick="copyAll()">Copy</button>
+<div id="toast"></div>
+<div class="page-wrapper">
+  <div id="doc-content">
+<h1 id="cetcantesttool-api">CetCANTestTool API 参考</h1>
+<blockquote>
+<p>版本: V3.5.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API</p>
+</blockquote>
+<h2 id="1">1. 全局宏定义</h2>
+<h3 id="11-versionh">1.1 版本宏 (<code>version.h</code>)</h3>
+<div><pre><span></span><code><span class="cp"># define APP_NAME            &quot;CetCANTestTool&quot;</span>
+<span class="cp"># define VER_MAJOR           3</span>
+<span class="cp"># define VER_MINOR           5</span>
+<span class="cp"># define VER_MICRO           0</span>
+<span class="cp"># define IS_RELEASE_VERSION  (0)     </span><span class="c1">// 0=补丁版, 1=正式版</span>
+<span class="cp"># define PATCH_PACKET        &quot;XXXX&quot;  </span><span class="c1">// 补丁包号（仅补丁版，每次发布更新）</span>
+<span class="cp"># define RELEASE_DATE        &quot;(CXYQK5152.CCTT350.XXXX)&quot;  </span><span class="c1">// 日期编码</span>
+<span class="cp"># define COMPANY_NAME        &quot;CetXiyuan&quot;</span>
+
+<span class="c1">// APP_VERSION 条件定义:</span>
+<span class="cp"># if (IS_RELEASE_VERSION &gt; 0)</span>
+<span class="cp"># define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)  </span><span class="c1">// 正式版: &quot;3.5.0&quot;</span>
+<span class="cp"># else</span>
+<span class="cp"># define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO) &quot;.&quot; PATCH_PACKET  </span><span class="c1">// 补丁版: &quot;3.5.0.XXXX&quot;</span>
+<span class="cp"># endif</span>
+
+<span class="c1">// 版本比较</span>
+<span class="cp"># define VERSION_CHECK(major, minor, micro)  ((major&lt;&lt;16)|(minor&lt;&lt;8)|(micro&lt;&lt;0))</span>
+<span class="cp"># define VERSION_STRING(major, minor, micro) __STR(major) &quot;.&quot; __STR(minor) &quot;.&quot; __STR(micro)</span>
+<span class="cp"># define DIRECT_STRING(major, minor, micro) __STR(major) __STR(minor) __STR(micro)</span>
+</code></pre></div>
+
+<h2 id="2-controlcan-api">2. ControlCAN API（外部库）</h2>
+<blockquote>
+<p>头文件: <code>includes/ControlCAN.h</code> | 动态库: <code>ControlCAN.dll</code></p>
+</blockquote>
+<h3 id="21">2.1 设备类型枚举</h3>
+<div><pre><span></span><code><span class="cp"># define VCI_USBCAN1     3   </span><span class="c1">// USBCAN-I / USBCAN-I+</span>
+<span class="cp"># define VCI_USBCAN2     4   </span><span class="c1">// USBCAN-II / USBCAN-II+</span>
+<span class="cp"># define VCI_USBCAN2A    4   </span><span class="c1">// USBCAN-2A</span>
+<span class="cp"># define VCI_USBCAN_E_U  20  </span><span class="c1">// USBCAN-E-U</span>
+<span class="cp"># define VCI_USBCAN_2E_U 21  </span><span class="c1">// USBCAN-2E-U</span>
+<span class="c1">// ... 更多设备类型共 30 种</span>
+</code></pre></div>
+
+<h3 id="22">2.2 错误码</h3>
+<div><pre><span></span><code><span class="cp"># define ERR_CAN_OVERFLOW    0x0001  </span><span class="c1">// CAN控制器内部FIFO溢出</span>
+<span class="cp"># define ERR_CAN_ERRALARM    0x0002  </span><span class="c1">// CAN控制器错误报警</span>
+<span class="cp"># define ERR_CAN_PASSIVE     0x0004  </span><span class="c1">// CAN控制器消极错误</span>
+<span class="cp"># define ERR_CAN_LOSE        0x0008  </span><span class="c1">// CAN控制器仲裁丢失</span>
+<span class="cp"># define ERR_CAN_BUSERR      0x0010  </span><span class="c1">// CAN控制器总线错误</span>
+<span class="cp"># define ERR_CAN_BUSOFF      0x0020  </span><span class="c1">// 总线关闭错误</span>
+<span class="cp"># define ERR_DEVICEOPENED    0x0100  </span><span class="c1">// 设备已经打开</span>
+<span class="cp"># define ERR_DEVICEOPEN      0x0200  </span><span class="c1">// 打开设备错误</span>
+<span class="cp"># define ERR_DEVICENOTOPEN   0x0400  </span><span class="c1">// 设备没有打开</span>
+<span class="cp"># define ERR_BUFFEROVERFLOW  0x0800  </span><span class="c1">// 缓冲区溢出</span>
+<span class="cp"># define ERR_DEVICENOTEXIST  0x1000  </span><span class="c1">// 此设备不存在</span>
+<span class="cp"># define ERR_LOADKERNELDLL   0x2000  </span><span class="c1">// 装载动态库失败</span>
+<span class="cp"># define ERR_CMDFAILED       0x4000  </span><span class="c1">// 执行命令失败</span>
+<span class="cp"># define ERR_BUFFERCREATE    0x8000  </span><span class="c1">// 内存不足</span>
+</code></pre></div>
+
+<h3 id="23">2.3 函数返回值</h3>
+<div><pre><span></span><code><span class="cp"># define STATUS_OK   1   </span><span class="c1">// 操作成功</span>
+<span class="cp"># define STATUS_ERR  0   </span><span class="c1">// 操作失败</span>
+</code></pre></div>
+
+<h3 id="24">2.4 核心数据结构</h3>
+<h4 id="vci_can_objcan">VCI_CAN_OBJ（CAN 信息帧）</h4>
+<div><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_CAN_OBJ</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">UINT</span><span class="w">  </span><span class="n">ID</span><span class="p">;</span><span class="w">           </span><span class="c1">// CAN 帧 ID</span>
+<span class="w">    </span><span class="n">UINT</span><span class="w">  </span><span class="n">TimeStamp</span><span class="p">;</span><span class="w">    </span><span class="c1">// 时间戳（0.1ms 单位）</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">TimeFlag</span><span class="p">;</span><span class="w">     </span><span class="c1">// 时间标识</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">SendType</span><span class="p">;</span><span class="w">     </span><span class="c1">// 发送类型（0=正常 1=单次 2=自发自收 3=单次自发自收）</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">RemoteFlag</span><span class="p">;</span><span class="w">   </span><span class="c1">// 远程帧标识（0=数据帧 1=远程帧）</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">ExternFlag</span><span class="p">;</span><span class="w">   </span><span class="c1">// 扩展帧标识（0=标准帧 1=扩展帧）</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">DataLen</span><span class="p">;</span><span class="w">      </span><span class="c1">// 数据长度 (0-8)</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">Data</span><span class="p">[</span><span class="mi">8</span><span class="p">];</span><span class="w">      </span><span class="c1">// 数据字节</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">Reserved</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span><span class="w">  </span><span class="c1">// 保留</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="p">;</span>
+</code></pre></div>
+
+<h4 id="vci_init_configcan">VCI_INIT_CONFIG（CAN 初始化配置）</h4>
+<div><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_INIT_CONFIG</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">AccCode</span><span class="p">;</span><span class="w">      </span><span class="c1">// 验收码</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">AccMask</span><span class="p">;</span><span class="w">      </span><span class="c1">// 屏蔽码</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">Reserved</span><span class="p">;</span><span class="w">     </span><span class="c1">// 保留</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">Filter</span><span class="p">;</span><span class="w">       </span><span class="c1">// 过滤方式 (0=单滤波 1=双滤波)</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">Timing0</span><span class="p">;</span><span class="w">      </span><span class="c1">// 波特率定时器 0</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">Timing1</span><span class="p">;</span><span class="w">      </span><span class="c1">// 波特率定时器 1</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">Mode</span><span class="p">;</span><span class="w">         </span><span class="c1">// 工作模式 (0=正常 1=只听)</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_INIT_CONFIG</span><span class="p">;</span>
+</code></pre></div>
+
+<h4 id="vci_board_info">VCI_BOARD_INFO（设备信息）</h4>
+<div><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_BOARD_INFO</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">USHORT</span><span class="w"> </span><span class="n">hw_Version</span><span class="p">;</span><span class="w">          </span><span class="c1">// 硬件版本</span>
+<span class="w">    </span><span class="n">USHORT</span><span class="w"> </span><span class="n">fw_Version</span><span class="p">;</span><span class="w">          </span><span class="c1">// 固件版本</span>
+<span class="w">    </span><span class="n">USHORT</span><span class="w"> </span><span class="n">dr_Version</span><span class="p">;</span><span class="w">          </span><span class="c1">// 驱动版本</span>
+<span class="w">    </span><span class="n">USHORT</span><span class="w"> </span><span class="n">in_Version</span><span class="p">;</span><span class="w">          </span><span class="c1">// 接口版本</span>
+<span class="w">    </span><span class="n">USHORT</span><span class="w"> </span><span class="n">irq_Num</span><span class="p">;</span><span class="w">             </span><span class="c1">// IRQ 号</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">   </span><span class="n">can_Num</span><span class="p">;</span><span class="w">             </span><span class="c1">// CAN 通道数</span>
+<span class="w">    </span><span class="n">CHAR</span><span class="w">   </span><span class="n">str_Serial_Num</span><span class="p">[</span><span class="mi">20</span><span class="p">];</span><span class="w">  </span><span class="c1">// 序列号</span>
+<span class="w">    </span><span class="n">CHAR</span><span class="w">   </span><span class="n">str_hw_Type</span><span class="p">[</span><span class="mi">40</span><span class="p">];</span><span class="w">     </span><span class="c1">// 硬件类型</span>
+<span class="w">    </span><span class="n">USHORT</span><span class="w"> </span><span class="n">Reserved</span><span class="p">[</span><span class="mi">4</span><span class="p">];</span><span class="w">         </span><span class="c1">// 保留</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_BOARD_INFO</span><span class="p">;</span>
+</code></pre></div>
+
+<h4 id="vci_err_info">VCI_ERR_INFO（错误信息）</h4>
+<div><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_ERR_INFO</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">UINT</span><span class="w">  </span><span class="n">ErrCode</span><span class="p">;</span><span class="w">              </span><span class="c1">// 错误码</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">Passive_ErrData</span><span class="p">[</span><span class="mi">3</span><span class="p">];</span><span class="w">   </span><span class="c1">// 被动错误数据</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">  </span><span class="n">ArLost_ErrData</span><span class="p">;</span><span class="w">       </span><span class="c1">// 仲裁丢失数据</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_ERR_INFO</span><span class="p">;</span>
+</code></pre></div>
+
+<h4 id="vci_can_statuscan">VCI_CAN_STATUS（CAN 状态）</h4>
+<div><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_CAN_STATUS</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">ErrInterrupt</span><span class="p">;</span><span class="w">   </span><span class="c1">// 错误中断</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">regMode</span><span class="p">;</span><span class="w">        </span><span class="c1">// 模式寄存器</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">regStatus</span><span class="p">;</span><span class="w">      </span><span class="c1">// 状态寄存器</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">regALCapture</span><span class="p">;</span><span class="w">   </span><span class="c1">// 仲裁丢失捕获</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">regECCapture</span><span class="p">;</span><span class="w">   </span><span class="c1">// 错误捕获</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">regEWLimit</span><span class="p">;</span><span class="w">     </span><span class="c1">// 错误警告限制</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">regRECounter</span><span class="p">;</span><span class="w">   </span><span class="c1">// 接收错误计数器</span>
+<span class="w">    </span><span class="n">UCHAR</span><span class="w"> </span><span class="n">regTECounter</span><span class="p">;</span><span class="w">   </span><span class="c1">// 发送错误计数器</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">Reserved</span><span class="p">;</span><span class="w">       </span><span class="c1">// 保留</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_CAN_STATUS</span><span class="p">;</span>
+</code></pre></div>
+
+<h4 id="vci_filter_record">VCI_FILTER_RECORD（过滤记录）</h4>
+<div><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_FILTER_RECORD</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">ExtFrame</span><span class="p">;</span><span class="w">   </span><span class="c1">// 是否为扩展帧</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">Start</span><span class="p">;</span><span class="w">      </span><span class="c1">// 起始 ID</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w"> </span><span class="n">End</span><span class="p">;</span><span class="w">        </span><span class="c1">// 结束 ID</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_FILTER_RECORD</span><span class="p">;</span>
+</code></pre></div>
+
+<h4 id="vci_auto_send_obj">VCI_AUTO_SEND_OBJ（自动发送配置）</h4>
+<div><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="k">struct</span><span class="w"> </span><span class="nc">_VCI_AUTO_SEND_OBJ</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">        </span><span class="n">Enable</span><span class="p">;</span><span class="w">    </span><span class="c1">// 使能</span>
+<span class="w">    </span><span class="n">BYTE</span><span class="w">        </span><span class="n">Index</span><span class="p">;</span><span class="w">     </span><span class="c1">// 报文编号 (最大 32)</span>
+<span class="w">    </span><span class="n">DWORD</span><span class="w">       </span><span class="n">Interval</span><span class="p">;</span><span class="w">  </span><span class="c1">// 发送间隔(ms)</span>
+<span class="w">    </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="n">obj</span><span class="p">;</span><span class="w">       </span><span class="c1">// 报文内容</span>
+<span class="p">}</span><span class="w"> </span><span class="n">VCI_AUTO_SEND_OBJ</span><span class="p">;</span>
+</code></pre></div>
+
+<h3 id="25-api">2.5 API 函数一览</h3>
+<div><pre><span></span><code><span class="c1">// 设备管理</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_OpenDevice</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">Reserved</span><span class="p">);</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_CloseDevice</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">);</span>
+
+<span class="c1">// CAN 初始化与控制</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_InitCAN</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">,</span><span class="w"> </span><span class="n">PVCI_INIT_CONFIG</span><span class="w"> </span><span class="n">pInitConfig</span><span class="p">);</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_StartCAN</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">);</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_ResetCAN</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">);</span>
+
+<span class="c1">// 数据收发</span>
+<span class="n">ULONG</span><span class="w"> </span><span class="nf">VCI_Transmit</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">,</span><span class="w"> </span><span class="n">PVCI_CAN_OBJ</span><span class="w"> </span><span class="n">pSend</span><span class="p">,</span><span class="w"> </span><span class="n">ULONG</span><span class="w"> </span><span class="n">Len</span><span class="p">);</span>
+<span class="n">ULONG</span><span class="w"> </span><span class="nf">VCI_Receive</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">,</span><span class="w"> </span><span class="n">PVCI_CAN_OBJ</span><span class="w"> </span><span class="n">pReceive</span><span class="p">,</span><span class="w"> </span><span class="n">ULONG</span><span class="w"> </span><span class="n">Len</span><span class="p">,</span><span class="w"> </span><span class="n">INT</span><span class="w"> </span><span class="n">WaitTime</span><span class="p">);</span>
+
+<span class="c1">// 状态查询</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_ReadBoardInfo</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">PVCI_BOARD_INFO</span><span class="w"> </span><span class="n">pInfo</span><span class="p">);</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_ReadErrInfo</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">,</span><span class="w"> </span><span class="n">PVCI_ERR_INFO</span><span class="w"> </span><span class="n">pErrInfo</span><span class="p">);</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_ReadCANStatus</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">,</span><span class="w"> </span><span class="n">PVCI_CAN_STATUS</span><span class="w"> </span><span class="n">pCANStatus</span><span class="p">);</span>
+
+<span class="c1">// 辅助</span>
+<span class="n">ULONG</span><span class="w"> </span><span class="nf">VCI_GetReceiveNum</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">);</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_ClearBuffer</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">);</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_GetReference</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">RefType</span><span class="p">,</span><span class="w"> </span><span class="n">PVOID</span><span class="w"> </span><span class="n">pData</span><span class="p">);</span>
+<span class="n">DWORD</span><span class="w"> </span><span class="nf">VCI_SetReference</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceType</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">DeviceInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">CANInd</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">RefType</span><span class="p">,</span><span class="w"> </span><span class="n">PVOID</span><span class="w"> </span><span class="n">pData</span><span class="p">);</span>
+</code></pre></div>
+
+<h2 id="3-api">3. 核心类 API</h2>
+<h3 id="31-mainwindow">3.1 MainWindow</h3>
+<p><strong>文件</strong>: <code>mainwindow/mainwindow.h</code> | <strong>继承</strong>: <code>QMainWindow</code></p>
 <p><strong>用途</strong>: 应用程序主窗口，所有 CAN 操作和 UI 功能的入口。</p>
-<h4>公共方法</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">explicit MainWindow(QWidget *parent = 0);
-~MainWindow();
-void initFeaturesPlugin();
-void insertInfoViewCanInfo(bool isSend, const VCI_CAN_OBJ *info);
-void setInfoViewHeader();
-void keyPressEvent(QKeyEvent *event);
-void closeEvent(QCloseEvent *event);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>方法</th><th>参数</th><th>返回值</th><th>说明</th></tr>
-<tr><td>`MainWindow`</td><td>`parent`: 父窗口</td><td>-</td><td>构造函数，创建所有子组件，初始化插件和信号连接</td></tr>
-<tr><td>`initFeaturesPlugin`</td><td>-</td><td>`void`</td><td>加载 CetProductWizard 插件（License/Update/LogManager）</td></tr>
-<tr><td>`insertInfoViewCanInfo`</td><td>`isSend`: true=发送 false=接收; `info`: CAN 帧指针</td><td>`void`</td><td>向报文列表插入一行数据，自动更新收发计数</td></tr>
-<tr><td>`setInfoViewHeader`</td><td>-</td><td>`void`</td><td>设置 QTableView 8 列表头（序号/时间/方向/帧ID/帧类型/帧格式/长度/数据）</td></tr>
-<tr><td>`keyPressEvent`</td><td>`event`: 键盘事件</td><td>`void`</td><td>重写键盘事件，支持多行 Ctrl+C 复制（带制表符）</td></tr>
-<tr><td>`closeEvent`</td><td>`event`: 关闭事件</td><td>`void`</td><td>重写关闭事件，弹出退出确认对话框</td></tr>
-</table></div>
-<h4>公共槽</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">void slotStyleActions(QAction *action);
-void slotConnectButton();
-void slotStartCANButton();
-void slotResetCANButton();
-void slotClearInfoButton();
-void slotSendDataButton();
-void slotFilterDialog();
-void slotTriggerDialog();
-void slotClearCountButton();
-void slotSaveLogButton();
-void slotRecvDataHandle(const VCI_CAN_OBJ *info, int recvlen);
-void slotShowSendFrame(const VCI_CAN_OBJ &amp;info);
-void slotBaudrateIndex(int index);
-void slotThreadMessage(const QString &amp;message);
-void slotSendTextChanged(const QString &amp;text);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>槽函数</th><th>触发时机</th><th>逻辑</th></tr>
-<tr><td>`slotConnectButton`</td><td>点击"连接/断开"按钮</td><td>连接: `VCI_OpenDevice` → `VCI_InitCAN` → `VCI_StartCAN` → 启动线程; 断开: `VCI_CloseDevice` → 停止线程</td></tr>
-<tr><td>`slotStartCANButton`</td><td>点击"启动CAN/停止CAN"按钮</td><td>启动: `VCI_StartCAN` → 启动收发线程; 停止: `recvThread->setThrowRecvSignal(false)`（仅暂停接收显示，发送功能仍可用）</td></tr>
-<tr><td>`slotResetCANButton`</td><td>点击"复位"按钮</td><td>`VCI_ResetCAN` → `VCI_StartCAN`</td></tr>
-<tr><td>`slotSendDataButton`</td><td>点击"发送"按钮</td><td>解析 UI 参数 → 构造 `SEND_DATA_T` → `sendThread->addSendData()`</td></tr>
-<tr><td>`slotRecvDataHandle`</td><td>`RecvThread::signalRecvData` 信号</td><td>遍历接收帧 → 跳过 `DataLen==0` 的帧（远程帧不显示）→ 过滤判断 → 触发判断 → UI 显示</td></tr>
-<tr><td>`slotShowSendFrame`</td><td>`SendThread::signalSendData` 信号</td><td>如果"隐藏发送帧"未勾选，将发送帧插入报文列表</td></tr>
-<tr><td>`slotFilterDialog`</td><td>点击"过滤"按钮</td><td>以模态方式打开 `FilterDialog`，读取过滤参数</td></tr>
-<tr><td>`slotTriggerDialog`</td><td>点击"触发"按钮</td><td>以模态方式打开 `TriggerDialog`，读取触发参数</td></tr>
-<tr><td>`slotSaveLogButton`</td><td>点击"保存日志"按钮</td><td>弹出文件保存对话框 → 遍历 `m_model` 导出为 TXT</td></tr>
-<tr><td>`slotBaudrateIndex`</td><td>`baudrateComboBox` 的 `activated(int)` 信号</td><td>根据索引更新 `timer0LineEdit` / `timer1LineEdit` 显示</td></tr>
-<tr><td>`slotSendTextChanged`</td><td>`sendDataLineEdit` 文本变化</td><td>自动计算十六进制数据字节数，更新 DLC 显示</td></tr>
-<tr><td>`slotClearCountButton`</td><td>点击"清空计数"</td><td>重置 `m_recvFrameCount` / `m_sendFrameCount`</td></tr>
-<tr><td>`slotClearInfoButton`</td><td>点击"清空报文"</td><td>清空计数 + 清空 `m_model`</td></tr>
-</table></div>
-<h4>信号</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">void signalActivate();</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>信号</th><th>触发时机</th></tr>
-<tr><td>`signalActivate`</td><td>触发激活流程时发射（当前未在代码中主动 emit，保留扩展）</td></tr>
-</table></div>
-<h4>重要私有成员</h4>
-<div class="table-wrapper"><table>
-<tr><th>成员</th><th>类型</th><th>说明</th></tr>
-<tr><td>`recvThread`</td><td>`RecvThread*`</td><td>接收线程</td></tr>
-<tr><td>`sendThread`</td><td>`SendThread*`</td><td>发送线程</td></tr>
-<tr><td>`filterDlg`</td><td>`FilterDialog*`</td><td>过滤对话框</td></tr>
-<tr><td>`triggerDlg`</td><td>`TriggerDialog*`</td><td>触发对话框</td></tr>
-<tr><td>`m_model`</td><td>`QStandardItemModel*`</td><td>报文列表数据模型 (8 列)</td></tr>
-<tr><td>`m_devtype`</td><td>`DWORD`</td><td>设备类型</td></tr>
-<tr><td>`m_device`</td><td>`DWORD`</td><td>设备索引号</td></tr>
-<tr><td>`m_chanel`</td><td>`DWORD`</td><td>CAN 通道号</td></tr>
-<tr><td>`m_recvFrameCount`</td><td>`uint`</td><td>接收帧计数</td></tr>
-<tr><td>`m_sendFrameCount`</td><td>`uint`</td><td>发送帧计数</td></tr>
-<tr><td>`m_filtermode`</td><td>`int`</td><td>过滤模式 (0/1/2)</td></tr>
-<tr><td>`m_triggermode`</td><td>`int`</td><td>触发模式</td></tr>
-</table></div>
-<h3>3.2 RecvThread</h3>
-<p><strong>文件</strong>: <code class="inline-code">thread/recvthread.h</code> | <strong>继承</strong>: <code class="inline-code">QThread</code></p>
+<h4 id="_1">公共方法</h4>
+<div><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">MainWindow</span><span class="p">(</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="o">~</span><span class="n">MainWindow</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">insertInfoViewCanInfo</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">isSend</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="o">*</span><span class="n">info</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">setInfoViewHeader</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">keyPressEvent</span><span class="p">(</span><span class="n">QKeyEvent</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">closeEvent</span><span class="p">(</span><span class="n">QCloseEvent</span><span class="w"> </span><span class="o">*</span><span class="n">event</span><span class="p">);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>参数</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>MainWindow</code></td>
+<td><code>parent</code>: 父窗口</td>
+<td>-</td>
+<td>构造函数，创建所有子组件，通过 CetToolPluginContext 初始化插件和信号连接</td>
+</tr>
+<tr>
+<td><code>insertInfoViewCanInfo</code></td>
+<td><code>isSend</code>: true=发送 false=接收; <code>info</code>: CAN 帧指针</td>
+<td><code>void</code></td>
+<td>向报文列表插入一行数据，自动更新收发计数</td>
+</tr>
+<tr>
+<td><code>setInfoViewHeader</code></td>
+<td>-</td>
+<td><code>void</code></td>
+<td>设置 QTableView 8 列表头（序号/时间/方向/帧ID/帧类型/帧格式/长度/数据）</td>
+</tr>
+<tr>
+<td><code>keyPressEvent</code></td>
+<td><code>event</code>: 键盘事件</td>
+<td><code>void</code></td>
+<td>重写键盘事件，支持多行 Ctrl+C 复制（带制表符）</td>
+</tr>
+<tr>
+<td><code>closeEvent</code></td>
+<td><code>event</code>: 关闭事件</td>
+<td><code>void</code></td>
+<td>重写关闭事件，弹出退出确认对话框</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_2">公共槽</h4>
+<div><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">slotStyleActions</span><span class="p">(</span><span class="n">QAction</span><span class="w"> </span><span class="o">*</span><span class="n">action</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotConnectButton</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotStartCANButton</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotResetCANButton</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotClearInfoButton</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotSendDataButton</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotFilterDialog</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotTriggerDialog</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotClearCountButton</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotSaveLogButton</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotRecvDataHandle</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="o">*</span><span class="n">info</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">recvlen</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotShowSendFrame</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="o">&amp;</span><span class="n">info</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotBaudrateIndex</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">index</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotThreadMessage</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">message</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">slotSendTextChanged</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">text</span><span class="p">);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>槽函数</th>
+<th>触发时机</th>
+<th>逻辑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slotConnectButton</code></td>
+<td>点击"连接/断开"按钮</td>
+<td>连接: <code>VCI_OpenDevice</code> → <code>VCI_InitCAN</code> → <code>VCI_StartCAN</code> → 启动线程; 断开: <code>VCI_CloseDevice</code> → 停止线程</td>
+</tr>
+<tr>
+<td><code>slotStartCANButton</code></td>
+<td>点击"启动CAN/停止CAN"按钮</td>
+<td>启动: <code>VCI_StartCAN</code> → 启动收发线程; 停止: <code>recvThread-&gt;setThrowRecvSignal(false)</code>（仅暂停接收显示，发送功能仍可用）</td>
+</tr>
+<tr>
+<td><code>slotResetCANButton</code></td>
+<td>点击"复位"按钮</td>
+<td><code>VCI_ResetCAN</code> → <code>VCI_StartCAN</code></td>
+</tr>
+<tr>
+<td><code>slotSendDataButton</code></td>
+<td>点击"发送"按钮</td>
+<td>解析 UI 参数 → 构造 <code>SEND_DATA_T</code> → <code>sendThread-&gt;addSendData()</code></td>
+</tr>
+<tr>
+<td><code>slotRecvDataHandle</code></td>
+<td><code>RecvThread::signalRecvData</code> 信号</td>
+<td>遍历接收帧 → 跳过 <code>DataLen==0</code> 的帧（远程帧不显示）→ 过滤判断 → 触发判断 → UI 显示</td>
+</tr>
+<tr>
+<td><code>slotShowSendFrame</code></td>
+<td><code>SendThread::signalSendData</code> 信号</td>
+<td>如果"隐藏发送帧"未勾选，将发送帧插入报文列表</td>
+</tr>
+<tr>
+<td><code>slotFilterDialog</code></td>
+<td>点击"过滤"按钮</td>
+<td>以模态方式打开 <code>FilterDialog</code>，读取过滤参数</td>
+</tr>
+<tr>
+<td><code>slotTriggerDialog</code></td>
+<td>点击"触发"按钮</td>
+<td>以模态方式打开 <code>TriggerDialog</code>，读取触发参数</td>
+</tr>
+<tr>
+<td><code>slotSaveLogButton</code></td>
+<td>点击"保存日志"按钮</td>
+<td>弹出文件保存对话框 → 遍历 <code>m_model</code> 导出为 TXT</td>
+</tr>
+<tr>
+<td><code>slotBaudrateIndex</code></td>
+<td><code>baudrateComboBox</code> 的 <code>activated(int)</code> 信号</td>
+<td>根据索引更新 <code>timer0LineEdit</code> / <code>timer1LineEdit</code> 显示</td>
+</tr>
+<tr>
+<td><code>slotSendTextChanged</code></td>
+<td><code>sendDataLineEdit</code> 文本变化</td>
+<td>自动计算十六进制数据字节数，更新 DLC 显示</td>
+</tr>
+<tr>
+<td><code>slotClearCountButton</code></td>
+<td>点击"清空计数"</td>
+<td>重置 <code>m_recvFrameCount</code> / <code>m_sendFrameCount</code></td>
+</tr>
+<tr>
+<td><code>slotClearInfoButton</code></td>
+<td>点击"清空报文"</td>
+<td>清空计数 + 清空 <code>m_model</code></td>
+</tr>
+</tbody>
+</table>
+<h4 id="_3">信号</h4>
+<div><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">signalActivate</span><span class="p">();</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>信号</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signalActivate</code></td>
+<td>触发激活流程时发射（由 CetToolPluginContext 内部管理）</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_4">重要私有成员</h4>
+<table>
+<thead>
+<tr>
+<th>成员</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>m_toolPluginCtx</code></td>
+<td><code>CetToolPluginContext*</code></td>
+<td>插件上下文管理器（SHA256 完整性校验 + 统一加载）</td>
+</tr>
+<tr>
+<td><code>recvThread</code></td>
+<td><code>RecvThread*</code></td>
+<td>接收线程</td>
+</tr>
+<tr>
+<td><code>sendThread</code></td>
+<td><code>SendThread*</code></td>
+<td>发送线程</td>
+</tr>
+<tr>
+<td><code>filterDlg</code></td>
+<td><code>FilterDialog*</code></td>
+<td>过滤对话框</td>
+</tr>
+<tr>
+<td><code>triggerDlg</code></td>
+<td><code>TriggerDialog*</code></td>
+<td>触发对话框</td>
+</tr>
+<tr>
+<td><code>m_model</code></td>
+<td><code>QStandardItemModel*</code></td>
+<td>报文列表数据模型 (8 列)</td>
+</tr>
+<tr>
+<td><code>m_devtype</code></td>
+<td><code>DWORD</code></td>
+<td>设备类型</td>
+</tr>
+<tr>
+<td><code>m_device</code></td>
+<td><code>DWORD</code></td>
+<td>设备索引号</td>
+</tr>
+<tr>
+<td><code>m_chanel</code></td>
+<td><code>DWORD</code></td>
+<td>CAN 通道号</td>
+</tr>
+<tr>
+<td><code>m_recvFrameCount</code></td>
+<td><code>uint</code></td>
+<td>接收帧计数</td>
+</tr>
+<tr>
+<td><code>m_sendFrameCount</code></td>
+<td><code>uint</code></td>
+<td>发送帧计数</td>
+</tr>
+<tr>
+<td><code>m_filtermode</code></td>
+<td><code>int</code></td>
+<td>过滤模式 (0/1/2)</td>
+</tr>
+<tr>
+<td><code>m_triggermode</code></td>
+<td><code>int</code></td>
+<td>触发模式</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-cettoolplugincontext">3.2 CetToolPluginContext</h3>
+<p><strong>文件</strong>: <code>mainwindow/cettoolplugincontext.h</code> | <strong>继承</strong>: <code>QWidget</code> | <strong>实现</strong>: <code>CetProductWizard.dll</code>（<code>PRODUCTWIZARD_EXPORT</code>）</p>
+<p><strong>用途</strong>: 插件上下文管理器，统一负责所有插件的 SHA256 完整性校验、加载和接口访问。头文件在项目中声明，实现体编译在外部的 <code>CetProductWizard.dll</code> 中。</p>
+<h4 id="_5">公共方法</h4>
+<div><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">CetToolPluginContext</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">selfHash</span><span class="p">,</span><span class="w"> </span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+<span class="o">~</span><span class="n">CetToolPluginContext</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">initFeatures</span><span class="p">(</span><span class="n">QMenu</span><span class="w"> </span><span class="o">*</span><span class="n">logManagerMenu</span><span class="p">,</span><span class="w"> </span><span class="n">QMenu</span><span class="w"> </span><span class="o">*</span><span class="n">licenseMenu</span><span class="p">,</span>
+<span class="w">                  </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">productName</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">versionTitle</span><span class="p">,</span>
+<span class="w">                  </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">appName</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">appVersion</span><span class="p">,</span>
+<span class="w">                  </span><span class="n">std</span><span class="o">::</span><span class="n">function</span><span class="o">&lt;</span><span class="kt">void</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">activated</span><span class="p">)</span><span class="o">&gt;</span><span class="w"> </span><span class="n">onActivated</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+<span class="n">QObject</span><span class="w"> </span><span class="o">*</span><span class="nf">loadPlugin</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">dllName</span><span class="p">,</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">*</span><span class="n">errInfo</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">);</span>
+<span class="n">CetLogManagerInterface</span><span class="w"> </span><span class="o">*</span><span class="nf">logManager</span><span class="p">()</span><span class="w"> </span><span class="k">const</span><span class="p">;</span>
+<span class="n">CetLicenseInterface</span><span class="w">  </span><span class="o">*</span><span class="nf">license</span><span class="p">()</span><span class="w">   </span><span class="k">const</span><span class="p">;</span>
+<span class="n">CetUpdateInterface</span><span class="w">   </span><span class="o">*</span><span class="nf">updater</span><span class="p">()</span><span class="w">   </span><span class="k">const</span><span class="p">;</span>
+<span class="n">CetProgressInterface</span><span class="w"> </span><span class="o">*</span><span class="nf">progress</span><span class="p">()</span><span class="w">  </span><span class="k">const</span><span class="p">;</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>参数</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CetToolPluginContext</code></td>
+<td><code>selfHash</code>: CetProductWizard.dll 的 SHA256 哈希; <code>parent</code>: 父窗口</td>
+<td>-</td>
+<td>构造函数，校验自身 DLL 完整性</td>
+</tr>
+<tr>
+<td><code>initFeatures</code></td>
+<td><code>logManagerMenu</code>, <code>licenseMenu</code>: 菜单指针; <code>productName</code>, <code>versionTitle</code>, <code>appName</code>, <code>appVersion</code>: 产品信息; <code>onActivated</code>: 激活状态回调</td>
+<td><code>void</code></td>
+<td>初始化所有功能插件（替代旧版 initFeaturesPlugin）</td>
+</tr>
+<tr>
+<td><code>loadPlugin</code></td>
+<td><code>dllName</code>: DLL 文件名; <code>errInfo</code>: 错误信息输出</td>
+<td><code>QObject*</code></td>
+<td>带 SHA256 完整性校验的插件加载，校验失败返回 nullptr</td>
+</tr>
+<tr>
+<td><code>logManager</code></td>
+<td>-</td>
+<td><code>CetLogManagerInterface*</code></td>
+<td>获取日志管理接口</td>
+</tr>
+<tr>
+<td><code>license</code></td>
+<td>-</td>
+<td><code>CetLicenseInterface*</code></td>
+<td>获取授权接口</td>
+</tr>
+<tr>
+<td><code>updater</code></td>
+<td>-</td>
+<td><code>CetUpdateInterface*</code></td>
+<td>获取更新接口</td>
+</tr>
+<tr>
+<td><code>progress</code></td>
+<td>-</td>
+<td><code>CetProgressInterface*</code></td>
+<td>获取进度接口</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_6">完整性校验机制</h4>
+<ul>
+<li>DLL SHA256 哈希预编译在 <code>cettooldlls_hashes.h</code>（由调用方编译进 exe）</li>
+<li><code>loadPlugin()</code> 加载前计算文件 SHA256，与预存值比对</li>
+<li>校验失败拒绝加载，防止 DLL 被恶意替换</li>
+</ul>
+<h3 id="33-recvthread">3.3 RecvThread</h3>
+<p><strong>文件</strong>: <code>thread/recvthread.h</code> | <strong>继承</strong>: <code>QThread</code></p>
 <p><strong>用途</strong>: 后台接收线程，持续从 CAN 设备读取报文。</p>
-<h4>公共方法</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">RecvThread();
-~RecvThread();
-void setDevParam(DWORD devtype, DWORD device, DWORD chanel);
-void setThrowRecvSignal(bool throwrecvsignal);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>方法</th><th>参数</th><th>说明</th></tr>
-<tr><td>`setDevParam`</td><td>`devtype`: 设备类型; `device`: 设备索引; `chanel`: CAN 通道</td><td>设置 CAN 设备参数</td></tr>
-<tr><td>`setThrowRecvSignal`</td><td>`throwrecvsignal`: 是否发射接收信号</td><td>控制信号发射开关（用于暂停接收）</td></tr>
-</table></div>
-<h4>信号</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">void signalRecvData(const VCI_CAN_OBJ *info, int recvlen);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>信号</th><th>参数</th><th>触发时机</th></tr>
-<tr><td>`signalRecvData`</td><td>`info`: 接收帧数组; `recvlen`: 帧数量</td><td>每轮 `VCI_Receive()` 成功获取数据后发射</td></tr>
-</table></div>
-<h4>运行逻辑</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">void run() {
-    // 循环: usleep(20μs) → VCI_GetReceiveNum()
-    //       → 若 recvNum &gt; 0: VCI_Receive()
-    //       → 若成功: emit signalRecvData(frameinfo, rcvLength)
-}</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<p><strong>关键常量</strong>:</p>
-<li>`THREAD_SLEEP_US = 20` —— 接收轮询间隔（μs）</li>
-<li>`RECV_MAX_NUM = 500` —— 单次最大接收帧数</li>
-<h3>3.3 SendThread</h3>
-<p><strong>文件</strong>: <code class="inline-code">thread/sendthread.h</code> | <strong>继承</strong>: <code class="inline-code">QThread</code></p>
+<h4 id="_7">公共方法</h4>
+<div><pre><span></span><code><span class="n">RecvThread</span><span class="p">();</span>
+<span class="o">~</span><span class="n">RecvThread</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">setDevParam</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">devtype</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">device</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">chanel</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">setThrowRecvSignal</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">throwrecvsignal</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">setFilterParam</span><span class="p">(</span><span class="kt">int</span><span class="w"> </span><span class="n">mode</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">UINT</span><span class="w"> </span><span class="o">*</span><span class="n">fromLowHex</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">UINT</span><span class="w"> </span><span class="o">*</span><span class="n">toHighHex</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">len</span><span class="p">);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setDevParam</code></td>
+<td><code>devtype</code>: 设备类型; <code>device</code>: 设备索引; <code>chanel</code>: CAN 通道</td>
+<td>设置 CAN 设备参数</td>
+</tr>
+<tr>
+<td><code>setThrowRecvSignal</code></td>
+<td><code>throwrecvsignal</code>: 是否发射接收信号</td>
+<td>控制信号发射开关（用于暂停接收）</td>
+</tr>
+<tr>
+<td><code>setFilterParam</code></td>
+<td><code>mode</code>: 过滤模式; <code>fromLowHex</code>: 起始ID数组; <code>toHighHex</code>: 结束ID数组; <code>len</code>: 数组长度</td>
+<td>设置过滤参数（预留接口）</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_8">信号</h4>
+<div><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">signalRecvData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="o">*</span><span class="n">info</span><span class="p">,</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="n">recvlen</span><span class="p">);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>信号</th>
+<th>参数</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signalRecvData</code></td>
+<td><code>info</code>: 接收帧数组; <code>recvlen</code>: 帧数量</td>
+<td>每轮 <code>VCI_Receive()</code> 成功获取数据后发射</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_9">运行逻辑</h4>
+<div><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">run</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="c1">// 循环: usleep(20μs) → VCI_GetReceiveNum()</span>
+<span class="w">    </span><span class="c1">//       → 若 recvNum &gt; 0: VCI_Receive()</span>
+<span class="w">    </span><span class="c1">//       → 若成功: emit signalRecvData(frameinfo, rcvLength)</span>
+<span class="p">}</span>
+</code></pre></div>
+
+<p><strong>关键常量</strong>:<br />
+- <code>THREAD_SLEEP_US = 20</code> —— 接收轮询间隔（μs）<br />
+- <code>RECV_MAX_NUM = 500</code> —— 单次最大接收帧数</p>
+<h3 id="34-sendthread">3.4 SendThread</h3>
+<p><strong>文件</strong>: <code>thread/sendthread.h</code> | <strong>继承</strong>: <code>QThread</code></p>
 <p><strong>用途</strong>: 后台发送线程，维护发送队列并逐帧发送。</p>
-<h4>公共方法</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">SendThread();
-~SendThread();
-void setDevParam(DWORD devtype, DWORD device, DWORD chanel);
-void setThrowSendSignal(bool throwsendsignal);
-void addSendData(const SEND_DATA_T *send);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>方法</th><th>参数</th><th>说明</th></tr>
-<tr><td>`setDevParam`</td><td>同上</td><td>设置 CAN 设备参数</td></tr>
-<tr><td>`setThrowSendSignal`</td><td>`throwsendsignal`: 是否发射发送信号</td><td>控制信号发射开关</td></tr>
-<tr><td>`addSendData`</td><td>`send`: 待发送数据指针</td><td>将发送数据加入队列（线程安全，`QMutex` 保护）</td></tr>
-</table></div>
-<h4>信号</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">void signalSendData(const VCI_CAN_OBJ &amp;info);
-void signalMessage(const QString &amp;message);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>信号</th><th>参数</th><th>触发时机</th></tr>
-<tr><td>`signalSendData`</td><td>`info`: 待发送帧的引用</td><td>`VCI_Transmit()` 调用前发射（UI 回显）</td></tr>
-<tr><td>`signalMessage`</td><td>`message`: 错误描述</td><td>`VCI_Transmit()` 返回非 1 时发射</td></tr>
-</table></div>
-<h4>数据结构 SEND_DATA_T</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">struct SEND_DATA_T {
-    VCI_CAN_OBJ can;      // CAN 帧内容
-    ULONG sendnum;        // 发送帧数（&gt;0 才入队）
-    int intervalms;       // 帧间间隔（毫秒）
-};</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h3>3.4 FilterDialog</h3>
-<p><strong>文件</strong>: <code class="inline-code">filter/filterdialog.h</code> | <strong>继承</strong>: <code class="inline-code">QDialog</code></p>
+<h4 id="_10">公共方法</h4>
+<div><pre><span></span><code><span class="n">SendThread</span><span class="p">();</span>
+<span class="o">~</span><span class="n">SendThread</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">setDevParam</span><span class="p">(</span><span class="n">DWORD</span><span class="w"> </span><span class="n">devtype</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">device</span><span class="p">,</span><span class="w"> </span><span class="n">DWORD</span><span class="w"> </span><span class="n">chanel</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">setThrowSendSignal</span><span class="p">(</span><span class="kt">bool</span><span class="w"> </span><span class="n">throwsendsignal</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">addSendData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">SEND_DATA_T</span><span class="w"> </span><span class="o">*</span><span class="n">send</span><span class="p">);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>setDevParam</code></td>
+<td>同上</td>
+<td>设置 CAN 设备参数</td>
+</tr>
+<tr>
+<td><code>setThrowSendSignal</code></td>
+<td><code>throwsendsignal</code>: 是否发射发送信号</td>
+<td>控制信号发射开关</td>
+</tr>
+<tr>
+<td><code>addSendData</code></td>
+<td><code>send</code>: 待发送数据指针</td>
+<td>将发送数据加入队列（线程安全，<code>QMutex</code> 保护）</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_11">信号</h4>
+<div><pre><span></span><code><span class="kt">void</span><span class="w"> </span><span class="nf">signalSendData</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="o">&amp;</span><span class="n">info</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">signalMessage</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">message</span><span class="p">);</span>
+</code></pre></div>
+
+<table>
+<thead>
+<tr>
+<th>信号</th>
+<th>参数</th>
+<th>触发时机</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>signalSendData</code></td>
+<td><code>info</code>: 待发送帧的引用</td>
+<td><code>VCI_Transmit()</code> 调用前发射（UI 回显）</td>
+</tr>
+<tr>
+<td><code>signalMessage</code></td>
+<td><code>message</code>: 错误描述</td>
+<td><code>VCI_Transmit()</code> 返回非 1 时发射</td>
+</tr>
+</tbody>
+</table>
+<h4 id="send_data_t">数据结构 SEND_DATA_T</h4>
+<div><pre><span></span><code><span class="k">struct</span><span class="w"> </span><span class="nc">SEND_DATA_T</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="n">VCI_CAN_OBJ</span><span class="w"> </span><span class="n">can</span><span class="p">;</span><span class="w">      </span><span class="c1">// CAN 帧内容</span>
+<span class="w">    </span><span class="n">ULONG</span><span class="w"> </span><span class="n">sendnum</span><span class="p">;</span><span class="w">        </span><span class="c1">// 发送帧数（&gt;0 才入队）</span>
+<span class="w">    </span><span class="kt">int</span><span class="w"> </span><span class="n">intervalms</span><span class="p">;</span><span class="w">       </span><span class="c1">// 帧间间隔（毫秒）</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h3 id="35-filterdialog">3.5 FilterDialog</h3>
+<p><strong>文件</strong>: <code>filter/filterdialog.h</code> | <strong>继承</strong>: <code>QDialog</code></p>
 <p><strong>用途</strong>: CAN ID 过滤规则配置对话框。</p>
-<h4>公共方法</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">explicit FilterDialog(QWidget *parent = 0);
-~FilterDialog();
-int getFilterMode();
-int getFilterParam(uint32_t *fromLowHex, uint32_t *toHighHex);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>方法</th><th>返回值</th><th>说明</th></tr>
-<tr><td>`getFilterMode`</td><td>`int`</td><td>0=不过滤, 1=不接受指定IDs, 2=仅接收指定IDs</td></tr>
-<tr><td>`getFilterParam`</td><td>`int` (条目数)</td><td>填充 `fromLowHex[]` / `toHighHex[]` 数组，返回有效条目数量</td></tr>
-</table></div>
-<h4>公共槽</h4>
-<div class="table-wrapper"><table>
-<tr><th>槽</th><th>说明</th></tr>
-<tr><td>`slotModeComboBox(int index)`</td><td>切换过滤模式 (0→禁用控件; 1/2→启用)</td></tr>
-<tr><td>`slotAdditionButton()`</td><td>添加一行过滤规则 (最多 100 行)</td></tr>
-<tr><td>`slotClearButton()`</td><td>清空所有过滤规则</td></tr>
-<tr><td>`slotExportButton()`</td><td>导出为 `.filter` 文件 (CSV 格式)</td></tr>
-<tr><td>`slotImportButton()`</td><td>从 `.filter` 文件导入</td></tr>
-<tr><td>`slotOkButton()`</td><td>确认并保存当前规则</td></tr>
-<tr><td>`slotCancelButton()`</td><td>取消并回滚至上次确认状态</td></tr>
-<tr><td>`slotDelTableWidget(int row, int column)`</td><td>点击 `[Del]` 列删除对应行</td></tr>
-</table></div>
-<h3>3.5 TriggerDialog</h3>
-<p><strong>文件</strong>: <code class="inline-code">trigger/triggerdialog.h</code> | <strong>继承</strong>: <code class="inline-code">QDialog</code></p>
-<p><strong>用途</strong>: 条件触发发送规则配置对话框，规则持久化到 <code class="inline-code">./USER_FILE/triggerset.csv</code>。</p>
-<h4>公共方法</h4>
-<div class="code-block-wrapper"><pre><code class="language-cpp">explicit TriggerDialog(QWidget *parent = 0);
-~TriggerDialog();
-int getTriggerMode();
-void getTriggerParam(QMap&lt;QString, QList&lt;SEND_DATA_T&gt;&gt; &amp;trigmap);
-void exportToFileCSV(const QString &amp;filepath, const QTableWidget *tableWidget);
-void importFromFileCSV(const QString &amp;filepath, QTableWidget *tableWidget);</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<div class="table-wrapper"><table>
-<tr><th>方法</th><th>返回值</th><th>说明</th></tr>
-<tr><td>`getTriggerMode`</td><td>`int`</td><td>0=关闭触发, >0=启用触发</td></tr>
-<tr><td>`getTriggerParam`</td><td>`void`</td><td>填充 `trigmap` (key → SEND_DATA_T 列表)</td></tr>
-<tr><td>`exportToFileCSV`</td><td>`void`</td><td>导出表格数据为 CSV</td></tr>
-<tr><td>`importFromFileCSV`</td><td>`void`</td><td>从 CSV 导入表格数据</td></tr>
-</table></div>
-<h4>公共槽</h4>
-<div class="table-wrapper"><table>
-<tr><th>槽</th><th>说明</th></tr>
-<tr><td>`slotCurrentMode(int index)`</td><td>切换触发模式</td></tr>
-<tr><td>`slotBoxButton(QAbstractButton*)`</td><td>处理 OK/Cancel 按钮</td></tr>
-<tr><td>`slotExportButton()`</td><td>导出触发规则为 CSV</td></tr>
-<tr><td>`slotImportButton()`</td><td>从 CSV 导入触发规则</td></tr>
-<tr><td>`slotAdditionButton()`</td><td>添加一条触发规则（最多 100 行）</td></tr>
-<tr><td>`slotUpdateButton()`</td><td>更新当前选中行的规则</td></tr>
-<tr><td>`slotDeleteButton()`</td><td>删除当前选中行的规则</td></tr>
-<tr><td>`slotCondDataTextChanged(const QString &text)`</td><td>条件数据变化时自动计算 DLC</td></tr>
-<tr><td>`slotTrigDataTextChanged(const QString &text)`</td><td>触发数据变化时自动计算 DLC</td></tr>
-<tr><td>`slotCellDoubleClicked(int row)`</td><td>双击行回填编辑控件</td></tr>
-</table></div>
-<h3>3.6 插件接口</h3>
-<h4>CetLicenseInterface</h4>
-<p><strong>文件</strong>: <code class="inline-code">mainwindow/cetlicenseinterface.h</code> | <strong>Q_DECLARE_INTERFACE</strong>: <code class="inline-code">"org.qter.plugin.CetLicenseInterface"</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">class CetLicenseInterface {
-public:
-    enum ActivateResult {
-        ACTIVATE_CANCEL = 0,  // 激活取消
-        ACTIVATE_OK,          // 激活成功
-        ACTIVATE_ER           // 激活失败
-    };
+<h4 id="_12">公共方法</h4>
+<div><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">FilterDialog</span><span class="p">(</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="o">~</span><span class="n">FilterDialog</span><span class="p">();</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">getFilterMode</span><span class="p">();</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">getFilterParam</span><span class="p">(</span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">fromLowHex</span><span class="p">,</span><span class="w"> </span><span class="kt">uint32_t</span><span class="w"> </span><span class="o">*</span><span class="n">toHighHex</span><span class="p">);</span>
+</code></pre></div>
 
-    virtual void initialize(const QString &amp;productId) = 0;
-    virtual int activate() = 0;
-    virtual int activateWindow() = 0;
-    virtual QString resultString() = 0;
-    virtual QString solidKey() = 0;
-};</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>CetUpdateInterface</h4>
-<p><strong>文件</strong>: <code class="inline-code">mainwindow/cetupdateinterface.h</code> | <strong>Q_DECLARE_INTERFACE</strong>: <code class="inline-code">"org.qter.plugin.CetUpdateInterface"</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">typedef void (*callback_t)(void);
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getFilterMode</code></td>
+<td><code>int</code></td>
+<td>0=不过滤, 1=不接受指定IDs, 2=仅接收指定IDs</td>
+</tr>
+<tr>
+<td><code>getFilterParam</code></td>
+<td><code>int</code> (条目数)</td>
+<td>填充 <code>fromLowHex[]</code> / <code>toHighHex[]</code> 数组，返回有效条目数量</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_13">公共槽</h4>
+<table>
+<thead>
+<tr>
+<th>槽</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slotModeComboBox(int index)</code></td>
+<td>切换过滤模式 (0→禁用控件; 1/2→启用)</td>
+</tr>
+<tr>
+<td><code>slotAdditionButton()</code></td>
+<td>添加一行过滤规则 (最多 100 行)</td>
+</tr>
+<tr>
+<td><code>slotClearButton()</code></td>
+<td>清空所有过滤规则</td>
+</tr>
+<tr>
+<td><code>slotExportButton()</code></td>
+<td>导出为 <code>.filter</code> 文件 (CSV 格式)</td>
+</tr>
+<tr>
+<td><code>slotImportButton()</code></td>
+<td>从 <code>.filter</code> 文件导入</td>
+</tr>
+<tr>
+<td><code>slotOkButton()</code></td>
+<td>确认并保存当前规则</td>
+</tr>
+<tr>
+<td><code>slotCancelButton()</code></td>
+<td>取消并回滚至上次确认状态</td>
+</tr>
+<tr>
+<td><code>slotDelTableWidget(int row, int column)</code></td>
+<td>点击 <code>[Del]</code> 列删除对应行</td>
+</tr>
+</tbody>
+</table>
+<h3 id="36-triggerdialog">3.6 TriggerDialog</h3>
+<p><strong>文件</strong>: <code>trigger/triggerdialog.h</code> | <strong>继承</strong>: <code>QDialog</code></p>
+<p><strong>用途</strong>: 条件触发发送规则配置对话框，规则持久化到 <code>./USER_FILE/triggerset.csv</code>（<code>TRIGGERSET_PATH</code> 宏定义）。</p>
+<h4 id="_14">公共方法</h4>
+<div><pre><span></span><code><span class="k">explicit</span><span class="w"> </span><span class="n">TriggerDialog</span><span class="p">(</span><span class="n">QWidget</span><span class="w"> </span><span class="o">*</span><span class="n">parent</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">);</span>
+<span class="o">~</span><span class="n">TriggerDialog</span><span class="p">();</span>
+<span class="kt">int</span><span class="w"> </span><span class="nf">getTriggerMode</span><span class="p">();</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">getTriggerParam</span><span class="p">(</span><span class="n">QMap</span><span class="o">&lt;</span><span class="n">QString</span><span class="p">,</span><span class="w"> </span><span class="n">QList</span><span class="o">&lt;</span><span class="n">SEND_DATA_T</span><span class="o">&gt;&gt;</span><span class="w"> </span><span class="o">&amp;</span><span class="n">trigmap</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">exportToFileCSV</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">filepath</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QTableWidget</span><span class="w"> </span><span class="o">*</span><span class="n">tableWidget</span><span class="p">);</span>
+<span class="kt">void</span><span class="w"> </span><span class="nf">importFromFileCSV</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">filepath</span><span class="p">,</span><span class="w"> </span><span class="n">QTableWidget</span><span class="w"> </span><span class="o">*</span><span class="n">tableWidget</span><span class="p">);</span>
+</code></pre></div>
 
-class CetUpdateInterface {
-public:
-    virtual void checkUpdate(const QString &amp;appName, const QString &amp;appVersion,
-        callback_t callback = nullptr) = 0;
-    virtual bool inUpdating(QString &amp;newVersion) = 0;
-};</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>CetLogManagerInterface</h4>
-<p><strong>文件</strong>: <code class="inline-code">mainwindow/cetlogmanagerinterface.h</code> | <strong>Q_DECLARE_INTERFACE</strong>: <code class="inline-code">"org.qter.plugin.CetLogManagerInterface"</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">class CetLogManagerInterface {
-public:
-    virtual void show() = 0;
-};</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h4>CetProgressInterface</h4>
-<p><strong>文件</strong>: <code class="inline-code">mainwindow/cetprogressinterface.h</code> | <strong>Q_DECLARE_INTERFACE</strong>: <code class="inline-code">"org.qter.plugin.CetProgressInterface"</code></p>
-<div class="code-block-wrapper"><pre><code class="language-cpp">class CetProgressInterface {
-public:
-    virtual ~CetProgressInterface() { }
-};</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h2>4. 信号/槽连接关系图</h2>
-<div class="code-block-wrapper"><pre><code>RecvThread::signalRecvData(VCI_CAN_OBJ*, int)
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>返回值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>getTriggerMode</code></td>
+<td><code>int</code></td>
+<td>0=关闭触发, &gt;0=启用触发</td>
+</tr>
+<tr>
+<td><code>getTriggerParam</code></td>
+<td><code>void</code></td>
+<td>填充 <code>trigmap</code> (key → SEND_DATA_T 列表)</td>
+</tr>
+<tr>
+<td><code>exportToFileCSV</code></td>
+<td><code>void</code></td>
+<td>导出表格数据为 CSV</td>
+</tr>
+<tr>
+<td><code>importFromFileCSV</code></td>
+<td><code>void</code></td>
+<td>从 CSV 导入表格数据</td>
+</tr>
+</tbody>
+</table>
+<h4 id="_15">公共槽</h4>
+<table>
+<thead>
+<tr>
+<th>槽</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>slotCurrentMode(int index)</code></td>
+<td>切换触发模式</td>
+</tr>
+<tr>
+<td><code>slotBoxButton(QAbstractButton*)</code></td>
+<td>处理 OK/Cancel 按钮</td>
+</tr>
+<tr>
+<td><code>slotExportButton()</code></td>
+<td>导出触发规则为 CSV</td>
+</tr>
+<tr>
+<td><code>slotImportButton()</code></td>
+<td>从 CSV 导入触发规则</td>
+</tr>
+<tr>
+<td><code>slotAdditionButton()</code></td>
+<td>添加一条触发规则（最多 100 行）</td>
+</tr>
+<tr>
+<td><code>slotUpdateButton()</code></td>
+<td>更新当前选中行的规则</td>
+</tr>
+<tr>
+<td><code>slotDeleteButton()</code></td>
+<td>删除当前选中行的规则</td>
+</tr>
+<tr>
+<td><code>slotCondDataTextChanged(const QString &amp;text)</code></td>
+<td>条件数据变化时自动计算 DLC</td>
+</tr>
+<tr>
+<td><code>slotTrigDataTextChanged(const QString &amp;text)</code></td>
+<td>触发数据变化时自动计算 DLC</td>
+</tr>
+<tr>
+<td><code>slotCellDoubleClicked(int row)</code></td>
+<td>双击行回填编辑控件</td>
+</tr>
+</tbody>
+</table>
+<h3 id="37">3.7 插件接口</h3>
+<h4 id="cetlicenseinterface">CetLicenseInterface</h4>
+<p><strong>文件</strong>: <code>mainwindow/cetlicenseinterface.h</code> | <strong>Q_DECLARE_INTERFACE</strong>: <code>"org.qter.plugin.CetLicenseInterface"</code></p>
+<div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CetLicenseInterface</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">enum</span><span class="w"> </span><span class="nc">ActivateResult</span><span class="w"> </span><span class="p">{</span>
+<span class="w">        </span><span class="n">ACTIVATE_CANCEL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="c1">// 激活取消</span>
+<span class="w">        </span><span class="n">ACTIVATE_OK</span><span class="p">,</span><span class="w">          </span><span class="c1">// 激活成功</span>
+<span class="w">        </span><span class="n">ACTIVATE_ER</span><span class="w">           </span><span class="c1">// 激活失败</span>
+<span class="w">    </span><span class="p">};</span>
+
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="nf">initialize</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">productId</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">activate</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">int</span><span class="w"> </span><span class="nf">activateWindow</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="nf">resultString</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="nf">solidKey</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h4 id="cetupdateinterface">CetUpdateInterface</h4>
+<p><strong>文件</strong>: <code>mainwindow/cetupdateinterface.h</code> | <strong>Q_DECLARE_INTERFACE</strong>: <code>"org.qter.plugin.CetUpdateInterface"</code></p>
+<div><pre><span></span><code><span class="k">typedef</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="p">(</span><span class="o">*</span><span class="n">callback_t</span><span class="p">)(</span><span class="kt">void</span><span class="p">);</span>
+
+<span class="k">class</span><span class="w"> </span><span class="nc">CetUpdateInterface</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">checkUpdate</span><span class="p">(</span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">appName</span><span class="p">,</span><span class="w"> </span><span class="k">const</span><span class="w"> </span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">appVersion</span><span class="p">,</span>
+<span class="w">        </span><span class="n">callback_t</span><span class="w"> </span><span class="n">callback</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">nullptr</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">bool</span><span class="w"> </span><span class="nf">inUpdating</span><span class="p">(</span><span class="n">QString</span><span class="w"> </span><span class="o">&amp;</span><span class="n">newVersion</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h4 id="cetlogmanagerinterface">CetLogManagerInterface</h4>
+<p><strong>文件</strong>: <code>mainwindow/cetlogmanagerinterface.h</code> | <strong>Q_DECLARE_INTERFACE</strong>: <code>"org.qter.plugin.CetLogManagerInterface"</code></p>
+<div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CetLogManagerInterface</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="kt">void</span><span class="w"> </span><span class="n">show</span><span class="p">()</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h4 id="cetprogressinterface">CetProgressInterface</h4>
+<p><strong>文件</strong>: <code>mainwindow/cetprogressinterface.h</code> | <strong>Q_DECLARE_INTERFACE</strong>: <code>"org.qter.plugin.CetProgressInterface"</code></p>
+<div><pre><span></span><code><span class="k">class</span><span class="w"> </span><span class="nc">CetProgressInterface</span><span class="w"> </span><span class="p">{</span>
+<span class="k">public</span><span class="o">:</span>
+<span class="w">    </span><span class="k">virtual</span><span class="w"> </span><span class="o">~</span><span class="n">CetProgressInterface</span><span class="p">()</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="p">}</span>
+<span class="p">};</span>
+</code></pre></div>
+
+<h2 id="4">4. 信号/槽连接关系图</h2>
+<div><pre><span></span><code>RecvThread::signalRecvData(VCI_CAN_OBJ*, int)
     → MainWindow::slotRecvDataHandle(VCI_CAN_OBJ*, int)
 
 SendThread::signalSendData(VCI_CAN_OBJ&amp;)
@@ -401,114 +1109,456 @@ ui-&gt;clearMsgButton::clicked()
     → MainWindow::slotClearInfoButton()
 
 clearCountButton::clicked()
-    → MainWindow::slotClearCountButton()</code><button class="copy-btn" onclick="copyCode(this)">📋 复制</button></div>
-<h2>5. 波特率配置表</h2>
-<div class="table-wrapper"><table>
-<tr><th>索引</th><th>波特率</th><th>Timing0</th><th>Timing1</th></tr>
-<tr><td>0</td><td>1000 Kbps</td><td>0x00</td><td>0x14</td></tr>
-<tr><td>1</td><td>800 Kbps</td><td>0x00</td><td>0x16</td></tr>
-<tr><td>2</td><td>500 Kbps</td><td>0x00</td><td>0x1C</td></tr>
-<tr><td>3</td><td>250 Kbps</td><td>0x01</td><td>0x1C</td></tr>
-<tr><td>4</td><td>125 Kbps</td><td>0x03</td><td>0x1C</td></tr>
-<tr><td>5</td><td>100 Kbps</td><td>0x04</td><td>0x1C</td></tr>
-<tr><td>6</td><td>50 Kbps</td><td>0x09</td><td>0x1C</td></tr>
-<tr><td>7</td><td>20 Kbps</td><td>0x18</td><td>0x1C</td></tr>
-<tr><td>8</td><td>10 Kbps</td><td>0x31</td><td>0x1C</td></tr>
-<tr><td>9</td><td>5 Kbps</td><td>0xBF</td><td>0xFF</td></tr>
-</table></div>
-<hr>
-<h2>附录A：功能使用参考</h2>
-<blockquote><p>以下内容来自用户使用手册，描述各 API 组件的实际使用方法。</p></blockquote>
-<h3>A.1 设备连接与参数配置</h3>
+    → MainWindow::slotClearCountButton()
+</code></pre></div>
+
+<h2 id="5">5. 波特率配置表</h2>
+<table>
+<thead>
+<tr>
+<th>索引</th>
+<th>波特率</th>
+<th>Timing0</th>
+<th>Timing1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1000 Kbps</td>
+<td>0x00</td>
+<td>0x14</td>
+</tr>
+<tr>
+<td>1</td>
+<td>800 Kbps</td>
+<td>0x00</td>
+<td>0x16</td>
+</tr>
+<tr>
+<td>2</td>
+<td>500 Kbps</td>
+<td>0x00</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>3</td>
+<td>250 Kbps</td>
+<td>0x01</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>4</td>
+<td>125 Kbps</td>
+<td>0x03</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>5</td>
+<td>100 Kbps</td>
+<td>0x04</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>6</td>
+<td>50 Kbps</td>
+<td>0x09</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>7</td>
+<td>20 Kbps</td>
+<td>0x18</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>8</td>
+<td>10 Kbps</td>
+<td>0x31</td>
+<td>0x1C</td>
+</tr>
+<tr>
+<td>9</td>
+<td>5 Kbps</td>
+<td>0xBF</td>
+<td>0xFF</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="a">附录A：功能使用参考</h2>
+<blockquote>
+<p>以下内容来自用户使用手册，描述各 API 组件的实际使用方法。</p>
+</blockquote>
+<h3 id="a1">A.1 设备连接与参数配置</h3>
 <p><strong>设备参数</strong>：</p>
-<div class="table-wrapper"><table>
-<tr><th>参数</th><th>说明</th><th>取值</th></tr>
-<tr><td>设备类型</td><td>选择适配器型号</td><td>`VCI_USBCAN1(I+)` / `VCI_USBCAN2(II+)` / ...</td></tr>
-<tr><td>设备索引</td><td>同类型多设备区分</td><td>通常为 `0`</td></tr>
-<tr><td>CAN 通道</td><td>双通道设备选通道</td><td>`0` 或 `1`</td></tr>
-</table></div>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>取值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>设备类型</td>
+<td>选择适配器型号</td>
+<td><code>VCI_USBCAN1(I+)</code> / <code>VCI_USBCAN2(II+)</code> / ...</td>
+</tr>
+<tr>
+<td>设备索引</td>
+<td>同类型多设备区分</td>
+<td>通常为 <code>0</code></td>
+</tr>
+<tr>
+<td>CAN 通道</td>
+<td>双通道设备选通道</td>
+<td><code>0</code> 或 <code>1</code></td>
+</tr>
+</tbody>
+</table>
 <p><strong>CAN 初始化参数</strong>：</p>
-<div class="table-wrapper"><table>
-<tr><th>参数</th><th>说明</th><th>典型值</th></tr>
-<tr><td>验收码(AccCode)</td><td>硬件过滤接收码</td><td>`00000000`（全接收）</td></tr>
-<tr><td>屏蔽码(AccMask)</td><td>硬件过滤屏蔽码</td><td>`FFFFFFFF`（全接收）</td></tr>
-<tr><td>滤波方式</td><td>单滤波/双滤波</td><td>单滤波</td></tr>
-<tr><td>模式</td><td>正常/只听</td><td>正常</td></tr>
-<tr><td>波特率</td><td>必须与总线一致</td><td>500 Kbps</td></tr>
-</table></div>
-<p><strong>连接流程</strong>：选择参数 → 点击"连接" → <code class="inline-code">VCI_OpenDevice</code> → <code class="inline-code">VCI_InitCAN</code> → <code class="inline-code">VCI_StartCAN</code> → 收发线程启动</p>
-<h3>A.2 发送 CAN 报文</h3>
-<p>对应 API: <code class="inline-code">MainWindow::slotSendDataButton()</code> → <code class="inline-code">SendThread::addSendData(SEND_DATA_T*)</code></p>
-<div class="table-wrapper"><table>
-<tr><th>参数</th><th>说明</th><th>示例</th></tr>
-<tr><td>帧ID</td><td>十六进制 CAN ID</td><td>`18DA00F1`</td></tr>
-<tr><td>帧类型</td><td>标准帧(11bit) / 扩展帧(29bit)</td><td>扩展帧</td></tr>
-<tr><td>帧格式</td><td>数据帧 / 远程帧</td><td>数据帧</td></tr>
-<tr><td>发送类型</td><td>0=正常 / 1=单次 / 2=自发自收 / 3=单次自发自收</td><td>正常</td></tr>
-<tr><td>数据</td><td>十六进制字节，空格可选</td><td>`02 10 03 AA BB CC`</td></tr>
-<tr><td>DLC</td><td>自动计算（只读）</td><td>--</td></tr>
-<tr><td>发送帧数</td><td>发送总帧数</td><td>`1`</td></tr>
-<tr><td>时间间隔(ms)</td><td>帧间等待时间，0=连续</td><td>`10`</td></tr>
-</table></div>
-<blockquote><p>**限制**：选择标准帧时帧ID不能超过 `0x7FF`。</p></blockquote>
-<h3>A.3 接收 CAN 报文</h3>
-<p>报文列表显示格式（<code class="inline-code">QStandardItemModel</code> 8列）：</p>
-<div class="table-wrapper"><table>
-<tr><th>列名</th><th>宽度(px)</th><th>说明</th></tr>
-<tr><td>序号</td><td>70</td><td>收发帧总计数，超过 10,000,000 自动清空</td></tr>
-<tr><td>时间</td><td>160</td><td>系统时间或硬件时间戳（可切换）</td></tr>
-<tr><td>方向</td><td>40</td><td>发送 / 接收</td></tr>
-<tr><td>帧ID</td><td>80</td><td>十六进制，支持大/小写切换</td></tr>
-<tr><td>帧类型</td><td>50</td><td>标准帧 / 扩展帧</td></tr>
-<tr><td>帧格式</td><td>50</td><td>数据帧 / 远程帧</td></tr>
-<tr><td>长度</td><td>40</td><td>DLC (0-8)</td></tr>
-<tr><td>数据(十六进制)</td><td>160</td><td>空格分隔字节</td></tr>
-</table></div>
-<p><strong>快捷键</strong>：<code class="inline-code">Ctrl+C</code> 复制选中行（多行以 <code class="inline-code">\n</code> 分隔，同行列间以 <code class="inline-code">\t</code> 分隔），可直接粘贴到 Excel。</p>
-<h3>A.4 过滤配置（FilterDialog 使用）</h3>
-<div class="table-wrapper"><table>
-<tr><th>模式值</th><th>行为</th></tr>
-<tr><td>0</td><td>不过滤（接收全部）</td></tr>
-<tr><td>1</td><td>黑名单：丢弃指定 ID 范围帧</td></tr>
-<tr><td>2</td><td>白名单：只接收指定 ID 范围帧</td></tr>
-</table></div>
-<p><strong>操作流程</strong>：</p>
-<li>输入 ID 范围（低/高，8位十六进制）</li>
-<li>点击"添加"加入列表（最多100条）</li>
-<li>点击列表中 `[Del]` 删除规则</li>
-<li>点击"确定"生效，"取消"回滚</li>
-<li>支持 `.filter` 文件导入/导出</li>
-<h3>A.5 触发配置（TriggerDialog 使用）</h3>
-<p>触发功能在接收到特定 CAN 帧时自动发送预设帧序列。规则持久化到 <code class="inline-code">./USER_FILE/triggerset.csv</code>。</p>
-<p><strong>触发条件匹配优先级</strong>（<code class="inline-code">isTrigger()</code> 函数）：</p>
-<div class="table-wrapper"><table>
-<tr><th>键类型</th><th>格式</th><th>说明</th></tr>
-<tr><td>allkey</td><td>`frameid:framelen:frametype:frameformat:framecontent`</td><td>完整精确匹配</td></tr>
-<tr><td>idkey</td><td>`frameid:00:frametype:frameformat`</td><td>仅ID匹配</td></tr>
-<tr><td>contentkey</td><td>`framelen:frametype:frameformat:framecontent`</td><td>数据内容匹配</td></tr>
-<tr><td>typeformatkey</td><td>`00:frametype:frameformat`</td><td>帧类型/格式匹配</td></tr>
-</table></div>
-<blockquote><p>所有键值比较均忽略大小写（`Qt::CaseInsensitive`）</p></blockquote>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>典型值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>验收码(AccCode)</td>
+<td>硬件过滤接收码</td>
+<td><code>00000000</code>（全接收）</td>
+</tr>
+<tr>
+<td>屏蔽码(AccMask)</td>
+<td>硬件过滤屏蔽码</td>
+<td><code>FFFFFFFF</code>（全接收）</td>
+</tr>
+<tr>
+<td>滤波方式</td>
+<td>单滤波/双滤波</td>
+<td>单滤波</td>
+</tr>
+<tr>
+<td>模式</td>
+<td>正常/只听</td>
+<td>正常</td>
+</tr>
+<tr>
+<td>波特率</td>
+<td>必须与总线一致</td>
+<td>500 Kbps</td>
+</tr>
+</tbody>
+</table>
+<p><strong>连接流程</strong>：选择参数 → 点击"连接" → <code>VCI_OpenDevice</code> → <code>VCI_InitCAN</code> → <code>VCI_StartCAN</code> → 收发线程启动</p>
+<h3 id="a2-can">A.2 发送 CAN 报文</h3>
+<p>对应 API: <code>MainWindow::slotSendDataButton()</code> → <code>SendThread::addSendData(SEND_DATA_T*)</code></p>
+<table>
+<thead>
+<tr>
+<th>参数</th>
+<th>说明</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>帧ID</td>
+<td>十六进制 CAN ID</td>
+<td><code>18DA00F1</code></td>
+</tr>
+<tr>
+<td>帧类型</td>
+<td>标准帧(11bit) / 扩展帧(29bit)</td>
+<td>扩展帧</td>
+</tr>
+<tr>
+<td>帧格式</td>
+<td>数据帧 / 远程帧</td>
+<td>数据帧</td>
+</tr>
+<tr>
+<td>发送类型</td>
+<td>0=正常 / 1=单次 / 2=自发自收 / 3=单次自发自收</td>
+<td>正常</td>
+</tr>
+<tr>
+<td>数据</td>
+<td>十六进制字节，空格可选</td>
+<td><code>02 10 03 AA BB CC</code></td>
+</tr>
+<tr>
+<td>DLC</td>
+<td>自动计算（只读）</td>
+<td>--</td>
+</tr>
+<tr>
+<td>发送帧数</td>
+<td>发送总帧数</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td>时间间隔(ms)</td>
+<td>帧间等待时间，0=连续</td>
+<td><code>10</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>限制</strong>：选择标准帧时帧ID不能超过 <code>0x7FF</code>。</p>
+</blockquote>
+<h3 id="a3-can">A.3 接收 CAN 报文</h3>
+<p>报文列表显示格式（<code>QStandardItemModel</code> 8列）：</p>
+<table>
+<thead>
+<tr>
+<th>列名</th>
+<th>宽度(px)</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>序号</td>
+<td>70</td>
+<td>收发帧总计数，超过 10,000,000 自动清空</td>
+</tr>
+<tr>
+<td>时间</td>
+<td>160</td>
+<td>系统时间或硬件时间戳（可切换）</td>
+</tr>
+<tr>
+<td>方向</td>
+<td>40</td>
+<td>发送 / 接收</td>
+</tr>
+<tr>
+<td>帧ID</td>
+<td>80</td>
+<td>十六进制，支持大/小写切换</td>
+</tr>
+<tr>
+<td>帧类型</td>
+<td>50</td>
+<td>标准帧 / 扩展帧</td>
+</tr>
+<tr>
+<td>帧格式</td>
+<td>50</td>
+<td>数据帧 / 远程帧</td>
+</tr>
+<tr>
+<td>长度</td>
+<td>40</td>
+<td>DLC (0-8)</td>
+</tr>
+<tr>
+<td>数据(十六进制)</td>
+<td>160</td>
+<td>空格分隔字节</td>
+</tr>
+</tbody>
+</table>
+<p><strong>快捷键</strong>：<code>Ctrl+C</code> 复制选中行（多行以 <code>\n</code> 分隔，同行列间以 <code>\t</code> 分隔），可直接粘贴到 Excel。</p>
+<h3 id="a4-filterdialog">A.4 过滤配置（FilterDialog 使用）</h3>
+<table>
+<thead>
+<tr>
+<th>模式值</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>不过滤（接收全部）</td>
+</tr>
+<tr>
+<td>1</td>
+<td>黑名单：丢弃指定 ID 范围帧</td>
+</tr>
+<tr>
+<td>2</td>
+<td>白名单：只接收指定 ID 范围帧</td>
+</tr>
+</tbody>
+</table>
+<p><strong>操作流程</strong>：<br />
+1. 输入 ID 范围（低/高，8位十六进制）<br />
+2. 点击"添加"加入列表（最多100条）<br />
+3. 点击列表中 <code>[Del]</code> 删除规则<br />
+4. 点击"确定"生效，"取消"回滚<br />
+5. 支持 <code>.filter</code> 文件导入/导出</p>
+<h3 id="a5-triggerdialog">A.5 触发配置（TriggerDialog 使用）</h3>
+<p>触发功能在接收到特定 CAN 帧时自动发送预设帧序列。规则持久化到 <code>./USER_FILE/triggerset.csv</code>。</p>
+<p><strong>触发条件匹配优先级</strong>（<code>isTrigger()</code> 函数）：</p>
+<table>
+<thead>
+<tr>
+<th>键类型</th>
+<th>格式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>allkey</td>
+<td><code>frameid:framelen:frametype:frameformat:framecontent</code></td>
+<td>完整精确匹配</td>
+</tr>
+<tr>
+<td>idkey</td>
+<td><code>frameid:00:frametype:frameformat</code></td>
+<td>仅ID匹配</td>
+</tr>
+<tr>
+<td>contentkey</td>
+<td><code>framelen:frametype:frameformat:framecontent</code></td>
+<td>数据内容匹配</td>
+</tr>
+<tr>
+<td>typeformatkey</td>
+<td><code>00:frametype:frameformat</code></td>
+<td>帧类型/格式匹配</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>所有键值比较均忽略大小写（<code>Qt::CaseInsensitive</code>）</p>
+</blockquote>
 <p><strong>条件字段（接收帧匹配）</strong>：</p>
-<div class="table-wrapper"><table>
-<tr><th>字段</th><th>说明</th></tr>
-<tr><td>条件-帧ID</td><td>要匹配的 CAN ID（留空不匹配）</td></tr>
-<tr><td>DLC</td><td>自动计算（只读）</td></tr>
-<tr><td>帧类型</td><td>0=标准帧, 1=扩展帧</td></tr>
-<tr><td>帧格式</td><td>0=数据帧, 1=远程帧</td></tr>
-<tr><td>数据(HEX)</td><td>要匹配的数据（留空不匹配）</td></tr>
-</table></div>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>条件-帧ID</td>
+<td>要匹配的 CAN ID（留空不匹配）</td>
+</tr>
+<tr>
+<td>DLC</td>
+<td>自动计算（只读）</td>
+</tr>
+<tr>
+<td>帧类型</td>
+<td>0=标准帧, 1=扩展帧</td>
+</tr>
+<tr>
+<td>帧格式</td>
+<td>0=数据帧, 1=远程帧</td>
+</tr>
+<tr>
+<td>数据(HEX)</td>
+<td>要匹配的数据（留空不匹配）</td>
+</tr>
+</tbody>
+</table>
 <p><strong>触发字段（自动发送）</strong>：</p>
-<div class="table-wrapper"><table>
-<tr><th>字段</th><th>说明</th></tr>
-<tr><td>触发-帧ID</td><td>回复帧 CAN ID</td></tr>
-<tr><td>数据(HEX)</td><td>回复帧数据（≤8字节直接发；>8字节按 ISO 15765-2 分帧）</td></tr>
-<tr><td>发送格式</td><td>0=正常, 1=单次, 2=自发自收, 3=单次自发自收</td></tr>
-<tr><td>发送次数</td><td>触发后发送帧数</td></tr>
-<tr><td>时间间隔(MS)</td><td>每帧间隔毫秒数</td></tr>
-</table></div>
-<h3>A.6 日志保存（slotSaveLogButton 使用）</h3>
+<table>
+<thead>
+<tr>
+<th>字段</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>触发-帧ID</td>
+<td>回复帧 CAN ID</td>
+</tr>
+<tr>
+<td>数据(HEX)</td>
+<td>回复帧数据（≤8字节直接发；&gt;8字节按 ISO 15765-2 分帧）</td>
+</tr>
+<tr>
+<td>发送格式</td>
+<td>0=正常, 1=单次, 2=自发自收, 3=单次自发自收</td>
+</tr>
+<tr>
+<td>发送次数</td>
+<td>触发后发送帧数</td>
+</tr>
+<tr>
+<td>时间间隔(MS)</td>
+<td>每帧间隔毫秒数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a6-slotsavelogbutton">A.6 日志保存（slotSaveLogButton 使用）</h3>
+<ul>
 <li>点击"保存日志"弹出文件保存对话框</li>
-<li>默认文件名：`CETCAN-TT-DIR/CAN-LOG-yyyy-MM-dd hh-mm-ss.txt`</li>
+<li>默认文件名：<code>CETCAN-TT-DIR/CAN-LOG-yyyy-MM-dd hh-mm-ss.txt</code></li>
 <li>格式：Tab 分隔文本，包含 8 列表头 + 全部数据行</li>
-<li>可直接用 Excel 打开</li><div class="footer">📄 文档转换 &middot; 笔名 CetXiyuan</div></div><div class="toast" id="toast"></div><script>function copyAll(){var t=document.getElementById("doc-content").innerText;navigator.clipboard.writeText(t).then(function(){showToast("\u2705 \u5df2\u590d\u5236\u5168\u6587")})}function copyCode(e){var t=e.parentElement.querySelector("code").innerText;navigator.clipboard.writeText(t).then(function(){e.textContent="\u2705 \u5df2\u590d\u5236";setTimeout(function(){e.textContent="\ud83d\udccb \u590d\u5236"},1500)})}function showToast(e){var t=document.getElementById("toast");t.textContent=e;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2e3)}</script></body></html>
+<li>可直接用 Excel 打开</li>
+</ul>
+  </div>
+  <div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>
+</div>
+<script>
+hljs.highlightAll();
+
+// Add per-block copy buttons
+document.querySelectorAll('#doc-content pre').forEach(function(pre) {
+  var btn = document.createElement('button');
+  btn.className = 'code-copy-btn';
+  btn.textContent = '📋 复制';
+  btn.addEventListener('click', function() {
+    var code = pre.querySelector('code');
+    navigator.clipboard.writeText(code ? code.innerText : pre.innerText).then(function() {
+      btn.textContent = '✅ 已复制';
+      btn.classList.add('copied');
+      setTimeout(function() {
+        btn.textContent = '📋 复制';
+        btn.classList.remove('copied');
+      }, 2000);
+    });
+  });
+  pre.appendChild(btn);
+});
+
+function showToast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(function() { t.style.display = 'none'; }, 2000);
+}
+
+function copyAll() {
+  var content = document.getElementById('doc-content');
+  // Walk text nodes, preserve structure
+  function extractText(node) {
+    if (node.nodeType === Node.TEXT_NODE) return node.textContent;
+    if (node.nodeName === 'BUTTON') return '';
+    if (node.nodeName === 'BR') return '\n';
+    var block = ['P','DIV','H1','H2','H3','H4','H5','H6','LI','TR','BLOCKQUOTE','PRE','HR'];
+    var parts = [];
+    node.childNodes.forEach(function(c) { parts.push(extractText(c)); });
+    var text = parts.join('');
+    if (block.indexOf(node.nodeName) !== -1) text = text.trimEnd() + '\n';
+    return text;
+  }
+  var text = extractText(content).replace(/\n{3,}/g, '\n\n').trim();
+  navigator.clipboard.writeText(text).then(function() {
+    var btn = document.getElementById('copyAllBtn');
+    btn.textContent = '✅ 已复制';
+    btn.classList.add('copied');
+    showToast('✅ 已复制全文');
+    setTimeout(function() {
+      btn.textContent = 'Copy';
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>

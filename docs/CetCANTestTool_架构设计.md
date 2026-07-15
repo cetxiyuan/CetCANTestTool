@@ -1,41 +1,46 @@
 # CetCANTestTool 架构设计
 
-> 版本: V3.4.0 | 基于 Qt 5.15.2 (MinGW, 32-bit) | Windows
+> 版本: V3.5.0 | 基于 Qt 5.15.2 (MinGW, 32-bit) | Windows
 
 ## 1. 整体架构概览
 
 CetCANTestTool 是一个基于 Qt Widgets 的 Windows 桌面 CAN 总线测试工具，使用周立功 USBCAN 系列设备通过 ControlCAN API 进行 CAN 报文的收发、过滤、触发与分析。
 
 ```
-┌──────────────────────────────────────────────────────────────┐
-│                       MainWindow (UI层)                       │
-│  ┌──────────┬──────────┬──────────┬──────────┬────────────┐  │
-│  │ 设备管理  │  CAN配置  │ 报文显示  │ 过滤/触发 │  日志/保存  │  │
-│  └──────────┴──────────┴──────────┴──────────┴────────────┘  │
-├──────────────────────────────────────────────────────────────┤
-│                    插件系统 (Plugin Layer)                     │
-│  ┌──────────────┬──────────────┬──────────────┬────────────┐  │
-│  │ LicensePlugin │ UpdatePlugin │ LogManager   │ Progress   │  │
-│  └──────────────┴──────────────┴──────────────┴────────────┘  │
-├──────────────────────────────────────────────────────────────┤
-│                    线程层 (Thread Layer)                       │
-│  ┌──────────────────────────┐ ┌───────────────────────────┐  │
-│  │       RecvThread          │ │       SendThread          │  │
-│  │  (QThread, HighestPrior)  │ │  (QThread, NormalPrior)   │  │
-│  └──────────────────────────┘ └───────────────────────────┘  │
-├──────────────────────────────────────────────────────────────┤
-│                   驱动层 (Driver Layer)                        │
-│  ┌──────────────────────────────────────────────────────────┐ │
-│  │        ControlCAN.dll (周立功 USBCAN API)                  │ │
-│  │   VCI_OpenDevice / VCI_InitCAN / VCI_StartCAN              │ │
-│  │   VCI_Transmit / VCI_Receive / VCI_ResetCAN                │ │
-│  └──────────────────────────────────────────────────────────┘ │
-├──────────────────────────────────────────────────────────────┤
-│                   硬件层 (Hardware Layer)                      │
-│  ┌──────────────────────────────────────────────────────────┐ │
-│  │   USBCAN-I / USBCAN-II+ / USBCAN-2A / USBCAN-E-U / ...   │ │
-│  └──────────────────────────────────────────────────────────┘ │
-└──────────────────────────────────────────────────────────────┘
+┌──────────────────────────────────────────────────────────────────┐
+│                       MainWindow (UI层)                           │
+│  ┌──────────┬──────────┬──────────┬──────────┬────────────────┐  │
+│  │ 设备管理  │  CAN配置  │ 报文显示  │ 过滤/触发 │  日志/保存     │  │
+│  └──────────┴──────────┴──────────┴──────────┴────────────────┘  │
+├──────────────────────────────────────────────────────────────────┤
+│              插件管理层 (CetToolPluginContext)                      │
+│  ┌──────────────────────────────────────────────────────────────┐ │
+│  │       SHA256 完整性校验 → QPluginLoader 动态加载              │ │
+│  └──────────────────────────────────────────────────────────────┘ │
+├──────────────────────────────────────────────────────────────────┤
+│                    插件层 (Plugin Layer)                           │
+│  ┌──────────────┬──────────────┬──────────────┬────────────────┐  │
+│  │ LicensePlugin │ UpdatePlugin │ LogManager   │ Progress       │  │
+│  └──────────────┴──────────────┴──────────────┴────────────────┘  │
+├──────────────────────────────────────────────────────────────────┤
+│                    线程层 (Thread Layer)                           │
+│  ┌──────────────────────────┐ ┌───────────────────────────────┐  │
+│  │       RecvThread          │ │       SendThread              │  │
+│  │  (QThread, HighestPrior)  │ │  (QThread, NormalPrior)       │  │
+│  └──────────────────────────┘ └───────────────────────────────┘  │
+├──────────────────────────────────────────────────────────────────┤
+│                   驱动层 (Driver Layer)                            │
+│  ┌──────────────────────────────────────────────────────────────┐ │
+│  │        ControlCAN.dll (周立功 USBCAN API)                      │ │
+│  │   VCI_OpenDevice / VCI_InitCAN / VCI_StartCAN                  │ │
+│  │   VCI_Transmit / VCI_Receive / VCI_ResetCAN                    │ │
+│  └──────────────────────────────────────────────────────────────┘ │
+├──────────────────────────────────────────────────────────────────┤
+│                   硬件层 (Hardware Layer)                          │
+│  ┌──────────────────────────────────────────────────────────────┐ │
+│  │   USBCAN-I / USBCAN-II+ / USBCAN-2A / USBCAN-E-U / ...       │ │
+│  └──────────────────────────────────────────────────────────────┘ │
+└──────────────────────────────────────────────────────────────────┘
 ```
 
 ### 核心数据流
@@ -61,7 +66,7 @@ MainWindow::slotSendDataButton()
 
 | 模块 | 目录 | 职责 |
 |------|------|------|
-| `mainwindow` | `mainwindow/` | 主窗口 UI、设备连接管理、报文显示、插件加载、日志保存 |
+| `mainwindow` | `mainwindow/` | 主窗口 UI、设备连接管理、报文显示、插件加载（通过 CetToolPluginContext）、日志保存 |
 | `thread` | `thread/` | CAN 数据收发后台线程（RecvThread / SendThread） |
 | `filter` | `filter/` | CAN ID 过滤对话框，支持过滤规则导入导出 |
 | `trigger` | `trigger/` | 条件触发发送对话框，支持 CSV 持久化 |
@@ -70,8 +75,10 @@ MainWindow::slotSendDataButton()
 ### 2.1 主窗口模块（mainwindow）
 
 - **MainWindow**：核心主窗口，管理所有 UI 组件、设备连接生命周期、收发帧数统计
-- **外部依赖**：链接 `CetProductWizard.dll` 获取 ProductWizard 组件；授权/更新/日志插件通过 `QPluginLoader` 从 `plugins/` 目录动态加载
-- **ProductWizard**：产品向导控件（功能定制对话框）
+- **CetToolPluginContext**：插件上下文管理器，统一负责插件的完整性校验（SHA256）、加载和生命周期管理。替代了旧版各项目自行实现的 `initFeaturesPlugin()` 分散逻辑。**头文件** `cettoolplugincontext.h` 在项目中声明，**实现体**位于外部 `CetProductWizard.dll`（通过 `PRODUCTWIZARD_EXPORT` 导出）
+- **ProductWizard**：产品向导控件（功能定制对话框，支持基础版/定制版/全功能版）
+- **插件接口**：`CetLicenseInterface`、`CetUpdateInterface`、`CetLogManagerInterface`、`CetProgressInterface` 定义插件契约
+- **外部依赖**：链接 `CetProductWizard.dll`；插件 DLL 通过 `CetToolPluginContext::loadPlugin()` 动态加载，加载前校验 SHA256 哈希值
 
 ### 2.2 线程模块（thread）
 
@@ -84,7 +91,7 @@ MainWindow::slotSendDataButton()
 
 ### 2.4 触发模块（trigger）
 
-- **TriggerDialog**：条件触发设置对话框，配置触发条件（CAN ID/帧类型/数据）与对应的触发发送帧
+- **TriggerDialog**：条件触发设置对话框，配置触发条件（CAN ID/帧类型/数据）与对应的触发发送帧。规则持久化到 `./USER_FILE/triggerset.csv`
 
 ## 3. 核心类/组件
 
@@ -92,13 +99,12 @@ MainWindow::slotSendDataButton()
 
 **继承**: `QMainWindow`
 
-**职责**: 应用程序主窗口，管理设备连接、报文收发、过滤/触发、插件系统。
+**职责**: 应用程序主窗口，管理设备连接、报文收发、过滤/触发、通过 CetToolPluginContext 管理插件系统。
 
 **重要公共方法**:
 
 | 方法 | 说明 |
 |------|------|
-| `void initFeaturesPlugin()` | 初始化插件系统（License/Update/LogManager/Progress） |
 | `void insertInfoViewCanInfo(bool isSend, const VCI_CAN_OBJ *info)` | 向报文列表视图中插入一条 CAN 报文 |
 | `void setInfoViewHeader()` | 设置报文列表视图的表头（序号/时间/方向/帧ID 等 8 列） |
 | `void keyPressEvent(QKeyEvent *event)` | 键盘事件处理（支持多行 Ctrl+C 复制） |
@@ -132,17 +138,53 @@ MainWindow::slotSendDataButton()
 **关键成员**:
 
 ```cpp
-DWORD m_devtype;           // 设备类型 (VCI_USBCAN1, VCI_USBCAN2 ...)
-DWORD m_device;            // 设备索引号
-DWORD m_chanel;            // CAN 通道号
-uint m_recvFrameCount;     // 接收帧计数
-uint m_sendFrameCount;     // 发送帧计数
-int m_filtermode;          // 过滤模式 (0=不过滤 1=不接受IDs 2=仅接收IDs)
-int m_triggermode;         // 触发模式
+CetToolPluginContext *const m_toolPluginCtx;  // 插件上下文（SHA256 完整性校验 + 统一加载）
+RecvThread *recvThread;                       // 接收线程
+SendThread *sendThread;                       // 发送线程
+DWORD m_devtype;                              // 设备类型 (VCI_USBCAN1, VCI_USBCAN2 ...)
+DWORD m_device;                               // 设备索引号
+DWORD m_chanel;                               // CAN 通道号
+uint m_recvFrameCount;                        // 接收帧计数
+uint m_sendFrameCount;                        // 发送帧计数
+int m_filtermode;                             // 过滤模式 (0=不过滤 1=不接受IDs 2=仅接收IDs)
+int m_triggermode;                            // 触发模式
 QMap<QString, QList<SEND_DATA_T>> m_trigmap;  // 触发条件→发送数据映射
 ```
 
-### 3.2 RecvThread
+**插件初始化流程**：构造函数中通过 `m_toolPluginCtx->initFeatures()` 统一初始化所有插件，传入菜单指针、产品名称和版本信息，由 CetToolPluginContext 负责完整性校验和加载。
+
+### 3.2 CetToolPluginContext
+
+**继承**: `QWidget` | **导出**: `PRODUCTWIZARD_EXPORT`（来自 `CetProductWizard.dll`）
+
+**职责**: 插件上下文管理器，替代旧版各项目分散的 `initFeaturesPlugin()` 实现，提供统一的插件加载、完整性校验和接口访问。**头文件**在项目中声明（`cettoolplugincontext.h`），**实现体**编译在外部 `CetProductWizard.dll` 中。
+
+**公共方法**:
+
+| 方法 | 说明 |
+|------|------|
+| `CetToolPluginContext(const QString &selfHash, QWidget *parent)` | 构造函数，传入 CetProductWizard.dll 的 SHA256 哈希用于自校验 |
+| `void initFeatures(QMenu *logManagerMenu, QMenu *licenseMenu, ...)` | 初始化所有功能插件 |
+| `QObject *loadPlugin(const QString &dllName, QString *errInfo)` | 带 SHA256 完整性校验的插件加载 |
+| `CetLogManagerInterface *logManager()` | 获取日志管理接口 |
+| `CetLicenseInterface *license()` | 获取授权接口 |
+| `CetUpdateInterface *updater()` | 获取更新接口 |
+| `CetProgressInterface *progress()` | 获取进度接口 |
+
+**完整性校验机制**：
+- DLL 的 SHA256 哈希值预编译在 `cettooldlls_hashes.h` 中（位于外部 `CetToolDLLs/` 目录，通过 `INCLUDEPATH` 引用，编译进 exe）
+- `loadPlugin()` 加载 DLL 前先计算文件 SHA256 并与预存值比对
+- 校验失败拒绝加载，防止 DLL 被恶意替换
+- 插件 DLL 更新后需同步更新 `cettooldlls_hashes.h` 中的哈希值
+
+**支持插件**：
+- `CetProductWizard.dll`（HASH_CetProductWizard_DLL）
+- `CetLicensePlugin.dll`
+- `CetUpdatePlugin.dll`
+- `CetLogManagerPlugin.dll`
+- `CetProgressPlugin.dll`
+
+### 3.3 RecvThread
 
 **继承**: `QThread`
 
@@ -154,6 +196,7 @@ QMap<QString, QList<SEND_DATA_T>> m_trigmap;  // 触发条件→发送数据映�
 |------|------|
 | `void setDevParam(DWORD devtype, DWORD device, DWORD chanel)` | 设置设备参数 |
 | `void setThrowRecvSignal(bool throwrecvsignal)` | 控制接收信号发射开关 |
+| `void setFilterParam(int mode, const UINT *fromLowHex, const UINT *toHighHex, int len)` | 设置过滤参数（预留接口） |
 
 **信号**:
 
@@ -168,7 +211,7 @@ QMap<QString, QList<SEND_DATA_T>> m_trigmap;  // 触发条件→发送数据映�
 #define RECV_MAX_NUM 500      // 单次最大接收帧数
 ```
 
-### 3.3 SendThread
+### 3.4 SendThread
 
 **继承**: `QThread`
 
@@ -199,7 +242,7 @@ struct SEND_DATA_T {
 };
 ```
 
-### 3.4 FilterDialog
+### 3.5 FilterDialog
 
 **继承**: `QDialog`
 
@@ -221,13 +264,15 @@ struct SEND_DATA_T {
 | `void slotClearButton()` | 清空所有过滤规则 |
 | `void slotExportButton()` | 导出过滤规则为 `.filter` 文件 |
 | `void slotImportButton()` | 从 `.filter` 文件导入过滤规则 |
+| `void slotOkButton()` | 确认并保存当前规则 |
+| `void slotCancelButton()` | 取消并回滚至上次确认状态 |
 | `void slotDelTableWidget(int row, int column)` | 点击删除列删除对应行 |
 
-### 3.5 TriggerDialog
+### 3.6 TriggerDialog
 
 **继承**: `QDialog`
 
-**职责**: 条件触发发送配置对话框。配置接收报文触发的条件（CAN ID、帧类型、数据匹配）与对应的响应发送帧。
+**职责**: 条件触发发送配置对话框。配置接收报文触发的条件（CAN ID、帧类型、数据匹配）与对应的响应发送帧。规则持久化到 `./USER_FILE/triggerset.csv`。
 
 **公共方法**:
 
@@ -237,6 +282,12 @@ struct SEND_DATA_T {
 | `void getTriggerParam(QMap<QString, QList<SEND_DATA_T>> &trigmap)` | 获取触发配置映射表 |
 | `void exportToFileCSV(const QString &filepath, const QTableWidget *tableWidget)` | 导出配置为 CSV |
 | `void importFromFileCSV(const QString &filepath, QTableWidget *tableWidget)` | 从 CSV 导入配置 |
+
+**关键常量**:
+
+```cpp
+#define TRIGGERSET_PATH "./USER_FILE/triggerset.csv"  // 触发规则持久化路径
+```
 
 ## 4. 关键数据流
 
@@ -301,8 +352,8 @@ SendThread::run()
 | 库 | 用途 | 路径 |
 |----|------|------|
 | `ControlCAN.dll` / `ControlCAN.lib` | 周立功 USBCAN 设备驱动 API | `libs/`（编译时链接）, 运行时与 exe 同目录 |
-| `CetProductWizard.dll` | 产品向导组件（链接时依赖） | 运行时与 exe 同目录 |
-| 插件 DLL（License/Update/Log/Progress） | 授权/更新/日志管理（动态加载） | `plugins/` |
+| `CetProductWizard.dll` | 产品向导组件（链接时依赖、插件完整性校验入口） | 运行时与 exe 同目录 |
+| 插件 DLL（License/Update/Log/Progress） | 授权/更新/日志管理（动态加载，SHA256 校验） | `plugins/` |
 | Qt 5.15.2 (MinGW 32-bit) | GUI 框架 | 系统安装 |
 
 ### 5.2 Qt 模块
@@ -325,8 +376,8 @@ graph TD
     mainwindow --> thread
     mainwindow --> filter
     mainwindow --> trigger
+    mainwindow --> cettoolplugincontext
     thread --> includes
-    filter --> includes
     trigger --> thread
     trigger --> includes
 ```
@@ -334,8 +385,11 @@ graph TD
 - **mainwindow → thread**: MainWindow 持有 RecvThread/SendThread 指针，连接信号槽
 - **mainwindow → filter**: MainWindow 持有 FilterDialog 指针，读取过滤参数
 - **mainwindow → trigger**: MainWindow 持有 TriggerDialog 指针，读取触发参数
+- **mainwindow → cettoolplugincontext**: MainWindow 通过 CetToolPluginContext 管理所有插件
+- **thread → includes**: RecvThread 和 SendThread 依赖 ControlCAN.h (VCI_CAN_OBJ, VCI_* API)
 - **trigger → thread**: TriggerDialog 包含 sendthread.h (使用 SEND_DATA_T 结构)
-- **全模块 → includes**: 所有模块依赖 ControlCAN.h (VCI_CAN_OBJ, VCI_* API)
+- **trigger → includes**: TriggerDialog 直接包含 ControlCAN.h
+- **filter 模块**: FilterDialog 仅使用 Qt 类型，不依赖 ControlCAN.h
 
 ## 6. 设计决策与取舍
 
@@ -361,16 +415,17 @@ graph TD
 
 **权衡**: 绑定周立功厂商生态，迁移到其他厂商设备需要重写驱动层
 
-### 6.3 插件化扩展功能
+### 6.3 插件集中管理 + 完整性校验
 
-**决策**: 授权、更新、日志管理等功能通过 `QPluginLoader` 动态加载外部 DLL。
+**决策**: 引入 `CetToolPluginContext` 统一管理插件加载，并通过 SHA256 哈希校验 DLL 完整性。
 
 **理由**:
-- 核心主程序保持精简（仅 CAN 收发功能）
-- 插件可独立更新升级，无需重新编译主程序
-- 不同产品线可复用相同插件
+- **统一管理**: 替代旧版各项目自行实现的 `initFeaturesPlugin()` 分散逻辑，减少重复代码
+- **安全性**: SHA256 校验防止插件 DLL 被恶意替换或篡改
+- **可维护性**: 新增插件类型只需在 CetToolPluginContext 中扩展，不需要每个项目重复实现
+- **独立更新**: 插件可独立更新升级，无需重新编译主程序
 
-**权衡**: 增加了运行时依赖，缺少插件时需优雅降级
+**权衡**: 增加了 `cettooldlls_hashes.h` 哈希文件的维护负担（DLL 更新时需同步更新哈希值）
 
 ### 6.4 QStandardItemModel 作为报文列表数据模型
 
@@ -387,14 +442,15 @@ graph TD
 
 | 扩展点 | 说明 | 涉及文件 |
 |--------|------|----------|
-| 新增设备类型 | 在 `m_mapDevtype` 中添加新设备类型映射 | `mainwindow.cpp:234-252` |
-| 新增波特率 | 在 `g_tim0[]` / `g_tim1[]` 数组及 `baudrateComboBox` 中增加条目 | `mainwindow.cpp:46-72`, UI 文件 |
-| 新增发送模式 | 修改 `SendType` 发送类型处理（0=正常/1=单次/2=自发自收/3=单次自发自收） | `mainwindow.cpp:621`, `triggerdialog.cpp` |
-| 新增插件接口 | 继承 `QObject`，实现纯虚接口类，使用 `Q_DECLARE_INTERFACE` | `mainwindow/*interface.h` |
+| 新增设备类型 | 在 `m_mapDevtype` 中添加新设备类型映射 | `mainwindow.cpp:231-235` |
+| 新增波特率 | 在 `g_tim0[]` / `g_tim1[]` 数组及 `baudrateComboBox` 中增加条目 | `mainwindow.cpp:38-64`, UI 文件 |
+| 新增发送模式 | 修改 `SendType` 发送类型处理（0=正常/1=单次/2=自发自收/3=单次自发自收） | `mainwindow.cpp:526`, `triggerdialog.cpp` |
+| 新增插件接口 | 继承 `QObject`，实现纯虚接口类，使用 `Q_DECLARE_INTERFACE`，在 CetToolPluginContext 中注册 | `mainwindow/*interface.h`, `cettoolplugincontext.cpp` |
+| 新增插件 DLL | 将 SHA256 哈希添加到 `cettooldlls_hashes.h` | `cettooldlls_hashes.h` |
 | 接收缓存调整 | 修改 `RECV_MAX_NUM` (当前 500) | `recvthread.cpp:6` |
 | 接收循环间隔 | 修改 `THREAD_SLEEP_US` (当前 20μs) | `recvthread.cpp:4` |
-| 表格最大行数 | 修改 `TABLE_MAX_INDEX_ROWS` (当前 10,000,000) | `mainwindow.cpp:44` |
-| UI 样式扩展 | 添加 `QStyleFactory` 新样式方案 | `mainwindow.cpp:214-220` |
+| 表格最大行数 | 修改 `TABLE_MAX_INDEX_ROWS` (当前 10,000,000) | `mainwindow.cpp:36` |
+| UI 样式扩展 | 添加 `QStyleFactory` 新样式方案 | `mainwindow.cpp:205-214` |
 
 ---
 
@@ -404,7 +460,16 @@ CetCANTestTool 是一款面向嵌入式开发工程师的 **CAN 总线报文收�
 
 ## 附录B：插件授权检测机制
 
-主窗口通过 `loadPlugin(dllName)` 使用 `QPluginLoader` 动态加载插件：
+插件通过 `CetToolPluginContext` 统一管理。加载流程：
+
+```
+CetToolPluginContext 构造 (SHA256 自校验)
+    → initFeatures() → loadPlugin(dllName)
+        → 计算 DLL 文件 SHA256
+        → 与 cettooldlls_hashes.h 中预存哈希比对
+        → 通过: QPluginLoader 加载 → 获取接口实例
+        → 失败: 返回 nullptr + 错误信息
+```
 
 ```
 插件加载路径（优先）: D:/Program Files (x86)/CetXiyuan/CetToolDLLs/plugins/
@@ -412,8 +477,8 @@ CetCANTestTool 是一款面向嵌入式开发工程师的 **CAN 总线报文收�
 ```
 
 **授权检测流程**：
-- 启动 30 秒后首次静默激活
-- 每次激活失败，下次等待时间翻倍（30min → 60min → 120min ...）
+- 启动后由 CetLicenseInterface 管理首次静默激活
+- 每次激活失败，下次等待时间翻倍
 - 未激活时 `centralWidget` 整体禁用
 - 用户可手动点击菜单 **授权 → 激活** 触发窗口式激活
 
@@ -429,21 +494,24 @@ enum ActivateResult {
 
 ## 附录C：版本号编码规则
 
+当前版本: V3.5.0
+
 版本号编码格式（`RELEASE_DATE` 宏）：
 
 ```
 (CXYQKXXX.CCTTnnn.YMD)
   CXYQKXXX = CetXiyuan Qt Kernel + Qt版本 (如 5152 = Qt 5.15.2)
-  CCTTnnn  = CetCANTestTool + 版本序号 (如 340 = V3.4.0)
-  YMD      = 年月日编码 (如 G631 = 2026年6月25日)
+  CCTTnnn  = CetCANTestTool + 版本序号 (如 350 = V3.5.0)
+  YMD      = 年月日编码 (如 G = 2026年, 7 = 7月, 16 = 9日)
 ```
 
 | 宏 | 说明 |
 |----|------|
 | `IS_RELEASE_VERSION` | 1=正式版, 0=补丁版 |
 | `VER_MAJOR/MINOR/MICRO` | 主/次/小版本号 |
-| `PATCH_PACKET` | 补丁包号（仅补丁版追加） |
-| `APP_VERSION` | 最终版本字符串 |
+| `PATCH_PACKET` | 补丁包号（仅补丁版追加，每次发布更新） |
+| `APP_VERSION` | 最终版本字符串（正式版 `V3.5.0`，补丁版 `V3.5.0.XXXX`） |
+| `RELEASE_DATE` | `(CXYQK5152.CCTT350.XXXX)`（每次发布更新日期编码） |
 
 ## 附录D：支持的设备型号（当前启用）
 

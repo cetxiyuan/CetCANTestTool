@@ -22,7 +22,7 @@
 #define RELEASE_DATE            "(CXYQK5152.CCTT350.G716)" // "(2026-07-09)"
 
 /* 补丁包号(月+日+序号) */
-#define PATCH_PACKET            "7151"
+#define PATCH_PACKET            "7152"
 
 /* 版本宏定义 */
 #define VERSION_CHECK(major, minor, micro)  ((major<<16)|(minor<<8)|(micro<<0))

@@ -1,0 +1,23 @@
+CetCANTestTool-Release/LICENSE/license
+  s_72fb82aba9e8d8::t_7870ec1dec8015 2-4,6
+CetCANTestTool-Setup/CetCANTestTool.iss
+  s_72fb82aba9e8d8::t_313c8f505e6c4c 5
+CetCANTestTool/version.h
+  s_72fb82aba9e8d8::t_b5315873aadd47 13-14,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.22",
+  "base_commit_sha": "417810d0d50f50a1d73d2cd5f33dde77644422c3",
+  "prompts": {},
+  "sessions": {
+    "s_72fb82aba9e8d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a03feef9-e220-4bac-a2b6-e3c9719d0cd7",
+        "model": "glm-5.3"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

@@ -223,7 +223,7 @@ body {
   <div id="doc-content">
 <h1 id="cetcantesttool">CetCANTestTool 维护者指南</h1>
 <blockquote>
-<p>版本: V3.5.0 | 维护者: CetXiyuan</p>
+<p>版本: V3.6.0 | 维护者: CetXiyuan</p>
 </blockquote>
 <h2 id="1">1. 代码风格规范</h2>
 <h3 id="11">1.1 命名规则</h3>
@@ -357,16 +357,16 @@ body {
 <h3 id="23">2.3 版本号管理</h3>
 <p>版本号在 <code>version.h</code> 中维护：</p>
 <div><pre><span></span><code><span class="cp"># define VER_MAJOR      3   </span><span class="c1">// 主版本号（大功能变更）</span>
-<span class="cp"># define VER_MINOR      5   </span><span class="c1">// 次版本号（小功能/改进）</span>
+<span class="cp"># define VER_MINOR      6   </span><span class="c1">// 次版本号（小功能/改进）</span>
 <span class="cp"># define VER_MICRO      0   </span><span class="c1">// 修订号（Bug 修复）</span>
 <span class="cp"># define IS_RELEASE_VERSION (1)   </span><span class="c1">// 1=正式版, 0=补丁版</span>
 <span class="cp"># define PATCH_PACKET   &quot;&quot;        </span><span class="c1">// 补丁包号（仅补丁版有效，正式版为空）</span>
-<span class="cp"># define RELEASE_DATE   &quot;(CXYQK5152.CCTT350.XXXX)&quot;  </span><span class="c1">// 每次发布更新日期编码</span>
+<span class="cp"># define RELEASE_DATE   &quot;(CXYQK5152.CCTT360.XXXX)&quot;  </span><span class="c1">// 每次发布更新日期编码</span>
 </code></pre></div>
 
 <p><strong>版本号规则</strong>:<br />
-- <code>IS_RELEASE_VERSION = 1</code> → 正式版，版本号 <code>V3.5.0</code><br />
-- <code>IS_RELEASE_VERSION = 0</code> → 补丁版，版本号 <code>V3.5.0.XXXX</code>（XXXX 为补丁包号）</p>
+- <code>IS_RELEASE_VERSION = 1</code> → 正式版，版本号 <code>V3.6.0</code><br />
+- <code>IS_RELEASE_VERSION = 0</code> → 补丁版，版本号 <code>V3.6.0.XXXX</code>（XXXX 为补丁包号）</p>
 <h2 id="3">3. 测试方法</h2>
 <h3 id="31-can">3.1 手动测试 CAN 功能</h3>
 <p><strong>需要设备</strong>:<br />
@@ -471,10 +471,10 @@ windeployqt CetCANTestTool.exe --no-compiler-runtime
 
 <h3 id="54">5.4 打标签</h3>
 <div><pre><span></span><code><span class="c1"># 创建发布标签</span>
-git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v3.5.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;发布正式版 V3.5.0&quot;</span>
+git<span class="w"> </span>tag<span class="w"> </span>-a<span class="w"> </span>v3.6.0<span class="w"> </span>-m<span class="w"> </span><span class="s2">&quot;发布正式版 V3.6.0&quot;</span>
 
 <span class="c1"># 推送标签</span>
-git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v3.5.0
+git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </span>v3.6.0
 </code></pre></div>
 
 <h3 id="55">5.5 安装包制作</h3>
@@ -557,7 +557,7 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 </ol>
 <p>建议先创建一个抽象接口层来解耦驱动依赖。</p>
 <h3 id="68-dll">6.8 如何更新插件 DLL 哈希</h3>
-<p><strong>修改文件</strong>: <code>cettooldlls_hashes.h</code></p>
+<p><strong>修改文件</strong>: <code>cettooldlls_hashes.h</code>（位于外部 <code>CetToolDLLs/</code> 仓库，通过 <code>INCLUDEPATH</code> 引用）</p>
 <p>当插件 DLL 更新后，必须同步更新其 SHA256 哈希值，否则 <code>CetToolPluginContext::loadPlugin()</code> 会因校验失败而拒绝加载。</p>
 <div><pre><span></span><code><span class="c1">// 计算新 DLL 的 SHA256 哈希</span>
 <span class="c1">// 可使用 certutil -hashfile CetProductWizard.dll SHA256</span>
@@ -565,6 +565,9 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 <span class="cp"># define HASH_CetProductWizard_DLL  &quot;新的SHA256哈希值&quot;</span>
 </code></pre></div>
 
+<blockquote>
+<p>注：哈希由 <code>CetProductWizard.dll</code> 内部的 <code>checkPluginIntegrity()</code> 在加载插件时校验，DLL 更新时需在 <code>CetToolDLLs/</code> 仓库中同步更新哈希表并重新发布 <code>CetProductWizard.dll</code>。</p>
+</blockquote>
 <h2 id="7">7. 项目文件索引</h2>
 <table>
 <thead>
@@ -597,8 +600,8 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 </tr>
 <tr>
 <td><code>cettoolplugincontext.h</code></td>
-<td>64</td>
-<td>插件上下文管理器 + 完整性校验</td>
+<td>67</td>
+<td>插件上下文管理器 + 完整性校验（含 TrialReminder 前向声明）</td>
 </tr>
 <tr>
 <td><code>productwizard.h</code></td>
@@ -707,6 +710,18 @@ git<span class="w"> </span>push<span class="w"> </span>origin<span class="w"> </
 <li>激活成功：主界面正常可用，标题栏显示版本号</li>
 <li>未激活/已到期：主界面整体禁用，标题栏显示"已到期"</li>
 <li>手动激活：菜单 <strong>授权 → 激活</strong>（需要联网）</li>
+<li>授权服务器下发"销毁"指令时，授权插件会在主进程退出后运行清理脚本，删除 <code>Cet*.exe</code>、<code>CetProductWizard.dll</code>、<code>LICENSE/license</code>、<code>plugins/*.dll</code> 等文件（V3.5.0+）</li>
+</ul>
+<h3 id="a21-trialreminderv360">A.2.1 试用提醒（TrialReminder，V3.6.0+）</h3>
+<blockquote>
+<p><strong>注意</strong>：该功能由编译开关 <code>ENABLE_TRIAL_REMINDER</code> 控制（编译 <code>CetProductWizard</code> 时需显式定义，CetToolDLLs 默认构建中未定义，即默认禁用）。配置 Type=2 后若无任何提醒，先确认所用 <code>CetProductWizard.dll</code> 是否启用了该宏。</p>
+</blockquote>
+<ul>
+<li>仅全功能版（<code>Configs/ProductWizard.ini</code> 中 <code>Configure/Type=2</code>）启用，启动 3 秒后检查</li>
+<li>试用期 30 天，起始日期优先取 <code>LICENSE/license</code> 文件，否则回退注册表 <code>HKCU\Software\CetXiyuan\CetTools\FirstRunDate_&lt;appName&gt;</code>（提醒间隔键为 <code>LastReminderDate_&lt;appName&gt;</code>）</li>
+<li>剩余 15-30 天：每 3 天温和提醒一次（10 秒自动关闭）</li>
+<li>剩余 0-15 天：每次启动显示购买对话框（打开 <code>plugins/purchase.html</code> 渲染页）</li>
+<li>已过期：仍允许使用，每次启动显示强提醒（购买对话框）</li>
 </ul>
 <h3 id="a3">A.3 界面操作速查</h3>
 <table>

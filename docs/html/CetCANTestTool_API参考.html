@@ -223,25 +223,32 @@ body {
   <div id="doc-content">
 <h1 id="cetcantesttool-api">CetCANTestTool API 参考</h1>
 <blockquote>
-<p>版本: V3.5.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API</p>
+<p>版本: V3.6.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API</p>
 </blockquote>
 <h2 id="1">1. 全局宏定义</h2>
 <h3 id="11-versionh">1.1 版本宏 (<code>version.h</code>)</h3>
 <div><pre><span></span><code><span class="cp"># define APP_NAME            &quot;CetCANTestTool&quot;</span>
 <span class="cp"># define VER_MAJOR           3</span>
-<span class="cp"># define VER_MINOR           5</span>
+<span class="cp"># define VER_MINOR           6</span>
 <span class="cp"># define VER_MICRO           0</span>
 <span class="cp"># define IS_RELEASE_VERSION  (0)     </span><span class="c1">// 0=补丁版, 1=正式版</span>
 <span class="cp"># define PATCH_PACKET        &quot;XXXX&quot;  </span><span class="c1">// 补丁包号（仅补丁版，每次发布更新）</span>
-<span class="cp"># define RELEASE_DATE        &quot;(CXYQK5152.CCTT350.XXXX)&quot;  </span><span class="c1">// 日期编码</span>
+<span class="cp"># define RELEASE_DATE        &quot;(CXYQK5152.CCTT360.XXXX)&quot;  </span><span class="c1">// 日期编码</span>
 <span class="cp"># define COMPANY_NAME        &quot;CetXiyuan&quot;</span>
 
 <span class="c1">// APP_VERSION 条件定义:</span>
 <span class="cp"># if (IS_RELEASE_VERSION &gt; 0)</span>
-<span class="cp"># define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)  </span><span class="c1">// 正式版: &quot;3.5.0&quot;</span>
+<span class="cp"># define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)  </span><span class="c1">// 正式版: &quot;3.6.0&quot;</span>
 <span class="cp"># else</span>
-<span class="cp"># define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO) &quot;.&quot; PATCH_PACKET  </span><span class="c1">// 补丁版: &quot;3.5.0.XXXX&quot;</span>
+<span class="cp"># define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO) &quot;.&quot; PATCH_PACKET  </span><span class="c1">// 补丁版: &quot;3.6.0.XXXX&quot;</span>
 <span class="cp"># endif</span>
+
+<span class="c1">// 窗口标题版本（mainwindow.cpp）:</span>
+<span class="c1">// 正式版: &quot;CAN测试工具 V3.6.0 (CXYQK5152.CCTT360.G832)&quot;</span>
+<span class="c1">// 补丁版: &quot;CAN测试工具 V3.6.0.8281 (CXYQK5152.CCTT360.G832) Patch-8281&quot;</span>
+
+<span class="c1">// 产品名（用于插件注册）:</span>
+<span class="cp"># define PRODUCT_NAME  APP_NAME DIRECT_STRING(VER_MAJOR, VER_MINOR, 0)  </span><span class="c1">// &quot;CetCANTestTool360&quot;</span>
 
 <span class="c1">// 版本比较</span>
 <span class="cp"># define VERSION_CHECK(major, minor, micro)  ((major&lt;&lt;16)|(minor&lt;&lt;8)|(micro&lt;&lt;0))</span>
@@ -710,6 +717,7 @@ body {
 <li>DLL SHA256 哈希预编译在 <code>cettooldlls_hashes.h</code>（由调用方编译进 exe）</li>
 <li><code>loadPlugin()</code> 加载前计算文件 SHA256，与预存值比对</li>
 <li>校验失败拒绝加载，防止 DLL 被恶意替换</li>
+<li>加载失败时通过 <code>QPluginLoader::errorString()</code> 输出详细错误（区分"插件缺失"与"依赖库缺失"），并通过 <code>errInfo</code> 参数返回给调用方</li>
 </ul>
 <h3 id="33-recvthread">3.3 RecvThread</h3>
 <p><strong>文件</strong>: <code>thread/recvthread.h</code> | <strong>继承</strong>: <code>QThread</code></p>

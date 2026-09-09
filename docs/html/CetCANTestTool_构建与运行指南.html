@@ -223,7 +223,7 @@ body {
   <div id="doc-content">
 <h1 id="cetcantesttool">CetCANTestTool 构建与运行指南</h1>
 <blockquote>
-<p>版本: V3.5.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows</p>
+<p>版本: V3.6.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows</p>
 </blockquote>
 <h2 id="1">1. 环境要求</h2>
 <table>
@@ -317,15 +317,22 @@ git<span class="w"> </span>clone<span class="w"> </span>&lt;repository-url&gt;
 │   │   └── includes.pri
 │   └── libs/                # 外部库
 │       ├── ControlCAN.lib
-│       └── ControlCAN.dll
+│       ├── ControlCAN.dll
+│       └── CetProductWizard.dll
 ├── CetCANTestTool-Release/  # 发布包
 │   ├── CetCANTestTool.exe
+│   ├── CetCommandLineTool.exe  # 许可维护辅助工具
+│   ├── CetProductWizard.dll
 │   ├── *.dll                # Qt 运行时
-│   ├── plugins/             # 功能插件
+│   ├── LICENSE/             # 授权文件目录
+│   ├── plugins/             # 功能插件 + purchase.html
 │   └── kerneldlls/          # 各型号 CAN 驱动
-└── CetCANTestTool-Setup/    # 安装包制作
+└── CetCANTestTool-Setup/    # 安装包制作（Inno Setup）
 </code></pre></div>
 
+<blockquote>
+<p>注：项目还依赖外部 <code>CetToolDLLs/</code> 仓库（与本体同级目录，<code>.pro</code> 通过 <code>INCLUDEPATH</code> 引用），其中包含 <code>cettooldlls_hashes.h</code> 等头文件。构建前需确保该目录存在于 <code>../CetToolDLLs/</code>。</p>
+</blockquote>
 <h2 id="3">3. 依赖安装</h2>
 <h3 id="31-qt">3.1 Qt 模块</h3>
 <p>本项目使用以下 Qt 模块：</p>
@@ -611,11 +618,19 @@ C:\Qt\Tools\QtCreator\          &lt;- IDE
 <td>进度显示</td>
 <td>静默失败，不影响主功能</td>
 </tr>
+<tr>
+<td><code>purchase.html</code></td>
+<td>购买页面模板（试用提醒弹窗使用）</td>
+<td>试用购买页无法打开</td>
+</tr>
 </tbody>
 </table>
+<blockquote>
+<p>插件加载受 SHA256 完整性校验保护：DLL 被替换或损坏时会拒绝加载并提示。加载失败时会显示 <code>QPluginLoader</code> 的详细错误信息（如依赖库缺失），而不是简单报告"缺少插件"。</p>
+</blockquote>
 <h2 id="c">附录C：运行验证与首次启动</h2>
 <p><strong>正常启动标志</strong>：<br />
-- 主窗口出现，标题栏显示 <code>CAN测试工具 V3.5.x ...</code><br />
+- 主窗口出现，标题栏显示 <code>CAN测试工具 V3.6.x ...</code><br />
 - 若插件已部署，启动后由 CetToolPluginContext 触发授权检测<br />
 - 激活成功后 centralWidget 可用</p>
 <p><strong>启动故障排查</strong>：</p>
@@ -654,10 +669,12 @@ C:\Qt\Tools\QtCreator\          &lt;- IDE
 <p>将 <code>CetCANTestTool-Release/</code> 目录完整复制到目标路径，<strong>不要单独移动 exe 文件</strong>：</p>
 <div><pre><span></span><code>CetCANTestTool-Release/
 ├── CetCANTestTool.exe       &lt;- 主程序
+├── CetCommandLineTool.exe   &lt;- 许可维护辅助工具（每日清理旧许可文件）
 ├── ControlCAN.dll           &lt;- 设备通信库
-├── CetProductWizard.dll     &lt;- 产品向导组件
+├── CetProductWizard.dll     &lt;- 产品向导组件（含完整性校验/试用提醒）
 ├── Qt5Core.dll              &lt;- Qt 运行时
 ├── libgcc_s_dw2-1.dll       &lt;- MinGW 运行时
+├── LICENSE/                 &lt;- 授权文件（license）
 ├── kerneldlls/              &lt;- 各型号设备内核驱动
 │   ├── CAN232.dll
 │   ├── CANETE.dll
@@ -665,7 +682,7 @@ C:\Qt\Tools\QtCreator\          &lt;- IDE
 │   └── ...
 ├── platforms/               &lt;- Qt 平台插件
 ├── imageformats/            &lt;- Qt 图像格式插件
-└── plugins/                 &lt;- 功能插件（授权/升级/日志）
+└── plugins/                 &lt;- 功能插件（授权/升级/日志/进度）+ purchase.html
 </code></pre></div>
   </div>
   <div class="doc-footer">📄 文档转换 · 笔名 CetXiyuan</div>

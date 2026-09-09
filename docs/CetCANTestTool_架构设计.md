@@ -1,6 +1,6 @@
 # CetCANTestTool 架构设计
 
-> 版本: V3.5.0 | 基于 Qt 5.15.2 (MinGW, 32-bit) | Windows
+> 版本: V3.6.0 | 基于 Qt 5.15.2 (MinGW, 32-bit) | Windows
 
 ## 1. 整体架构概览
 
@@ -175,6 +175,7 @@ QMap<QString, QList<SEND_DATA_T>> m_trigmap;  // 触发条件→发送数据映�
 - DLL 的 SHA256 哈希值预编译在 `cettooldlls_hashes.h` 中（位于外部 `CetToolDLLs/` 目录，通过 `INCLUDEPATH` 引用，编译进 exe）
 - `loadPlugin()` 加载 DLL 前先计算文件 SHA256 并与预存值比对
 - 校验失败拒绝加载，防止 DLL 被恶意替换
+- 加载失败时通过 `QPluginLoader::errorString()` 返回详细错误信息（如依赖库缺失），避免误报为"缺少插件本身"（V3.6.0 改进）
 - 插件 DLL 更新后需同步更新 `cettooldlls_hashes.h` 中的哈希值
 
 **支持插件**：
@@ -427,7 +428,20 @@ graph TD
 
 **权衡**: 增加了 `cettooldlls_hashes.h` 哈希文件的维护负担（DLL 更新时需同步更新哈希值）
 
-### 6.4 QStandardItemModel 作为报文列表数据模型
+### 6.4 试用提醒机制（TrialReminder，V3.6.0 新增）
+
+**决策**: 试用提醒逻辑由 `CetProductWizard.dll` 内部的 `TrialReminder` 类实现（源码位于外部 `CetToolDLLs/` 仓库），主程序仅在 `CetToolPluginContext` 中持有 `m_trialReminder` 成员指针。
+
+**机制**:
+- **编译开关**：整段逻辑位于 `#ifdef ENABLE_TRIAL_REMINDER` 内，编译 `CetProductWizard` 时需显式定义该宏才启用（当前 CetToolDLLs 构建脚本默认未定义，即功能默认禁用）
+- `initFeatures()` 完成后延迟 3 秒（`QTimer::singleShot(3000)`）检查 `Configs/ProductWizard.ini` 的 `Configure/Type`，仅全功能版（Type=2）启用试用提醒
+- 试用期 30 天（`TRIAL_PERIOD_DAYS`），起始日期优先取 `LICENSE/license` 文件，否则回退注册表 `QSettings("CetXiyuan", "CetTools")` 的 `FirstRunDate_<appName>`
+- 剩余 ≥30 天不打扰；15-30 天温和提醒（每 3 天一次，10 秒自动关闭）；0-15 天每次启动显示购买对话框；已过期仍允许使用，但每次启动显示强提醒（购买对话框）
+- 购买页由 `plugins/purchase.html` 渲染后写临时文件并用浏览器打开
+
+**权衡**: 试用逻辑随 `CetProductWizard.dll` 分发，所有 Cet 系列工具共享同一套实现
+
+### 6.5 QStandardItemModel 作为报文列表数据模型
 
 **决策**: 使用 `QStandardItemModel` 管理 CAN 报文列表数据。
 
@@ -481,6 +495,8 @@ CetToolPluginContext 构造 (SHA256 自校验)
 - 每次激活失败，下次等待时间翻倍
 - 未激活时 `centralWidget` 整体禁用
 - 用户可手动点击菜单 **授权 → 激活** 触发窗口式激活
+- 授权服务器返回"销毁"指令时，授权插件（CetLicensePlugin）会生成清理脚本，在主进程退出后删除授权相关文件（V3.5.0+）
+- `runtimeEnvProbe(target)` 支持运行环境自检，`target` 可取 `"LDM"`（默认）/`"DEEPSCAN"`/`"ALL"`（V3.6.0 改进）
 
 **激活结果枚举**：
 
@@ -494,7 +510,7 @@ enum ActivateResult {
 
 ## 附录C：版本号编码规则
 
-当前版本: V3.5.0
+当前版本: V3.6.0
 
 版本号编码格式（`RELEASE_DATE` 宏）：
 
@@ -510,8 +526,8 @@ enum ActivateResult {
 | `IS_RELEASE_VERSION` | 1=正式版, 0=补丁版 |
 | `VER_MAJOR/MINOR/MICRO` | 主/次/小版本号 |
 | `PATCH_PACKET` | 补丁包号（仅补丁版追加，每次发布更新） |
-| `APP_VERSION` | 最终版本字符串（正式版 `V3.5.0`，补丁版 `V3.5.0.XXXX`） |
-| `RELEASE_DATE` | `(CXYQK5152.CCTT350.XXXX)`（每次发布更新日期编码） |
+| `APP_VERSION` | 最终版本字符串（正式版 `V3.6.0`，补丁版 `V3.6.0.XXXX`） |
+| `RELEASE_DATE` | `(CXYQK5152.CCTT360.XXXX)`（每次发布更新日期编码） |
 
 ## 附录D：支持的设备型号（当前启用）
 

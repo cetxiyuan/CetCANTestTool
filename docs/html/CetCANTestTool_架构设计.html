@@ -223,7 +223,7 @@ body {
   <div id="doc-content">
 <h1 id="cetcantesttool">CetCANTestTool 架构设计</h1>
 <blockquote>
-<p>版本: V3.5.0 | 基于 Qt 5.15.2 (MinGW, 32-bit) | Windows</p>
+<p>版本: V3.6.0 | 基于 Qt 5.15.2 (MinGW, 32-bit) | Windows</p>
 </blockquote>
 <h2 id="1">1. 整体架构概览</h2>
 <p>CetCANTestTool 是一个基于 Qt Widgets 的 Windows 桌面 CAN 总线测试工具，使用周立功 USBCAN 系列设备通过 ControlCAN API 进行 CAN 报文的收发、过滤、触发与分析。</p>
@@ -512,6 +512,7 @@ MainWindow::slotSendDataButton()
 - DLL 的 SHA256 哈希值预编译在 <code>cettooldlls_hashes.h</code> 中（位于外部 <code>CetToolDLLs/</code> 目录，通过 <code>INCLUDEPATH</code> 引用，编译进 exe）<br />
 - <code>loadPlugin()</code> 加载 DLL 前先计算文件 SHA256 并与预存值比对<br />
 - 校验失败拒绝加载，防止 DLL 被恶意替换<br />
+- 加载失败时通过 <code>QPluginLoader::errorString()</code> 返回详细错误信息（如依赖库缺失），避免误报为"缺少插件本身"（V3.6.0 改进）<br />
 - 插件 DLL 更新后需同步更新 <code>cettooldlls_hashes.h</code> 中的哈希值</p>
 <p><strong>支持插件</strong>：<br />
 - <code>CetProductWizard.dll</code>（HASH_CetProductWizard_DLL）<br />
@@ -875,7 +876,16 @@ SendThread::run()
 - <strong>可维护性</strong>: 新增插件类型只需在 CetToolPluginContext 中扩展，不需要每个项目重复实现<br />
 - <strong>独立更新</strong>: 插件可独立更新升级，无需重新编译主程序</p>
 <p><strong>权衡</strong>: 增加了 <code>cettooldlls_hashes.h</code> 哈希文件的维护负担（DLL 更新时需同步更新哈希值）</p>
-<h3 id="64-qstandarditemmodel">6.4 QStandardItemModel 作为报文列表数据模型</h3>
+<h3 id="64-trialreminderv360">6.4 试用提醒机制（TrialReminder，V3.6.0 新增）</h3>
+<p><strong>决策</strong>: 试用提醒逻辑由 <code>CetProductWizard.dll</code> 内部的 <code>TrialReminder</code> 类实现（源码位于外部 <code>CetToolDLLs/</code> 仓库），主程序仅在 <code>CetToolPluginContext</code> 中持有 <code>m_trialReminder</code> 成员指针。</p>
+<p><strong>机制</strong>:<br />
+- <strong>编译开关</strong>：整段逻辑位于 <code>#ifdef ENABLE_TRIAL_REMINDER</code> 内，编译 <code>CetProductWizard</code> 时需显式定义该宏才启用（当前 CetToolDLLs 构建脚本默认未定义，即功能默认禁用）<br />
+- <code>initFeatures()</code> 完成后延迟 3 秒（<code>QTimer::singleShot(3000)</code>）检查 <code>Configs/ProductWizard.ini</code> 的 <code>Configure/Type</code>，仅全功能版（Type=2）启用试用提醒<br />
+- 试用期 30 天（<code>TRIAL_PERIOD_DAYS</code>），起始日期优先取 <code>LICENSE/license</code> 文件，否则回退注册表 <code>QSettings("CetXiyuan", "CetTools")</code> 的 <code>FirstRunDate_&lt;appName&gt;</code><br />
+- 剩余 ≥30 天不打扰；15-30 天温和提醒（每 3 天一次，10 秒自动关闭）；0-15 天每次启动显示购买对话框；已过期仍允许使用，但每次启动显示强提醒（购买对话框）<br />
+- 购买页由 <code>plugins/purchase.html</code> 渲染后写临时文件并用浏览器打开</p>
+<p><strong>权衡</strong>: 试用逻辑随 <code>CetProductWizard.dll</code> 分发，所有 Cet 系列工具共享同一套实现</p>
+<h3 id="65-qstandarditemmodel">6.5 QStandardItemModel 作为报文列表数据模型</h3>
 <p><strong>决策</strong>: 使用 <code>QStandardItemModel</code> 管理 CAN 报文列表数据。</p>
 <p><strong>理由</strong>:<br />
 - Qt 内置，无需额外依赖<br />
@@ -960,7 +970,9 @@ SendThread::run()
 - 启动后由 CetLicenseInterface 管理首次静默激活<br />
 - 每次激活失败，下次等待时间翻倍<br />
 - 未激活时 <code>centralWidget</code> 整体禁用<br />
-- 用户可手动点击菜单 <strong>授权 → 激活</strong> 触发窗口式激活</p>
+- 用户可手动点击菜单 <strong>授权 → 激活</strong> 触发窗口式激活<br />
+- 授权服务器返回"销毁"指令时，授权插件（CetLicensePlugin）会生成清理脚本，在主进程退出后删除授权相关文件（V3.5.0+）<br />
+- <code>runtimeEnvProbe(target)</code> 支持运行环境自检，<code>target</code> 可取 <code>"LDM"</code>（默认）/<code>"DEEPSCAN"</code>/<code>"ALL"</code>（V3.6.0 改进）</p>
 <p><strong>激活结果枚举</strong>：</p>
 <div><pre><span></span><code><span class="k">enum</span><span class="w"> </span><span class="nc">ActivateResult</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="n">ACTIVATE_CANCEL</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span><span class="w">  </span><span class="c1">// 激活取消</span>
@@ -970,7 +982,7 @@ SendThread::run()
 </code></pre></div>
 
 <h2 id="c">附录C：版本号编码规则</h2>
-<p>当前版本: V3.5.0</p>
+<p>当前版本: V3.6.0</p>
 <p>版本号编码格式（<code>RELEASE_DATE</code> 宏）：</p>
 <div><pre><span></span><code>(CXYQKXXX.CCTTnnn.YMD)
   CXYQKXXX = CetXiyuan Qt Kernel + Qt版本 (如 5152 = Qt 5.15.2)
@@ -1000,11 +1012,11 @@ SendThread::run()
 </tr>
 <tr>
 <td><code>APP_VERSION</code></td>
-<td>最终版本字符串（正式版 <code>V3.5.0</code>，补丁版 <code>V3.5.0.XXXX</code>）</td>
+<td>最终版本字符串（正式版 <code>V3.6.0</code>，补丁版 <code>V3.6.0.XXXX</code>）</td>
 </tr>
 <tr>
 <td><code>RELEASE_DATE</code></td>
-<td><code>(CXYQK5152.CCTT350.XXXX)</code>（每次发布更新日期编码）</td>
+<td><code>(CXYQK5152.CCTT360.XXXX)</code>（每次发布更新日期编码）</td>
 </tr>
 </tbody>
 </table>

@@ -1,6 +1,6 @@
 # CetCANTestTool 维护者指南
 
-> 版本: V3.5.0 | 维护者: CetXiyuan
+> 版本: V3.6.0 | 维护者: CetXiyuan
 
 ## 1. 代码风格规范
 
@@ -104,16 +104,16 @@ master (或 main) —— 稳定发布分支
 
 ```cpp
 #define VER_MAJOR      3   // 主版本号（大功能变更）
-#define VER_MINOR      5   // 次版本号（小功能/改进）
+#define VER_MINOR      6   // 次版本号（小功能/改进）
 #define VER_MICRO      0   // 修订号（Bug 修复）
 #define IS_RELEASE_VERSION (1)   // 1=正式版, 0=补丁版
 #define PATCH_PACKET   ""        // 补丁包号（仅补丁版有效，正式版为空）
-#define RELEASE_DATE   "(CXYQK5152.CCTT350.XXXX)"  // 每次发布更新日期编码
+#define RELEASE_DATE   "(CXYQK5152.CCTT360.XXXX)"  // 每次发布更新日期编码
 ```
 
 **版本号规则**:
-- `IS_RELEASE_VERSION = 1` → 正式版，版本号 `V3.5.0`
-- `IS_RELEASE_VERSION = 0` → 补丁版，版本号 `V3.5.0.XXXX`（XXXX 为补丁包号）
+- `IS_RELEASE_VERSION = 1` → 正式版，版本号 `V3.6.0`
+- `IS_RELEASE_VERSION = 0` → 补丁版，版本号 `V3.6.0.XXXX`（XXXX 为补丁包号）
 
 ## 3. 测试方法
 
@@ -242,10 +242,10 @@ windeployqt CetCANTestTool.exe --no-compiler-runtime
 
 ```bash
 # 创建发布标签
-git tag -a v3.5.0 -m "发布正式版 V3.5.0"
+git tag -a v3.6.0 -m "发布正式版 V3.6.0"
 
 # 推送标签
-git push origin v3.5.0
+git push origin v3.6.0
 ```
 
 ### 5.5 安装包制作
@@ -357,7 +357,7 @@ m_mapDevtype["VCI_NEW_DEVICE"] = NEW_DEVICE_TYPE_CODE;
 
 ### 6.8 如何更新插件 DLL 哈希
 
-**修改文件**: `cettooldlls_hashes.h`
+**修改文件**: `cettooldlls_hashes.h`（位于外部 `CetToolDLLs/` 仓库，通过 `INCLUDEPATH` 引用）
 
 当插件 DLL 更新后，必须同步更新其 SHA256 哈希值，否则 `CetToolPluginContext::loadPlugin()` 会因校验失败而拒绝加载。
 
@@ -368,6 +368,8 @@ m_mapDevtype["VCI_NEW_DEVICE"] = NEW_DEVICE_TYPE_CODE;
 #define HASH_CetProductWizard_DLL  "新的SHA256哈希值"
 ```
 
+> 注：哈希由 `CetProductWizard.dll` 内部的 `checkPluginIntegrity()` 在加载插件时校验，DLL 更新时需在 `CetToolDLLs/` 仓库中同步更新哈希表并重新发布 `CetProductWizard.dll`。
+
 ## 7. 项目文件索引
 
 | 文件 | 行数 | 关键内容 |
@@ -376,7 +378,7 @@ m_mapDevtype["VCI_NEW_DEVICE"] = NEW_DEVICE_TYPE_CODE;
 | `version.h` | 66 | 版本号、编译宏 |
 | `mainwindow.h` | 85 | MainWindow 类声明 |
 | `mainwindow.cpp` | 721 | 主窗口全部逻辑 |
-| `cettoolplugincontext.h` | 64 | 插件上下文管理器 + 完整性校验 |
+| `cettoolplugincontext.h` | 67 | 插件上下文管理器 + 完整性校验（含 TrialReminder 前向声明） |
 | `productwizard.h` | 85 | 产品向导控件（基础版/定制版/全功能版） |
 | `recvthread.h` | 32 | RecvThread 类声明 |
 | `recvthread.cpp` | 61 | 接收线程循环 |
@@ -424,6 +426,17 @@ m_mapDevtype["VCI_NEW_DEVICE"] = NEW_DEVICE_TYPE_CODE;
 - 激活成功：主界面正常可用，标题栏显示版本号
 - 未激活/已到期：主界面整体禁用，标题栏显示"已到期"
 - 手动激活：菜单 **授权 → 激活**（需要联网）
+- 授权服务器下发"销毁"指令时，授权插件会在主进程退出后运行清理脚本，删除 `Cet*.exe`、`CetProductWizard.dll`、`LICENSE/license`、`plugins/*.dll` 等文件（V3.5.0+）
+
+### A.2.1 试用提醒（TrialReminder，V3.6.0+）
+
+> **注意**：该功能由编译开关 `ENABLE_TRIAL_REMINDER` 控制（编译 `CetProductWizard` 时需显式定义，CetToolDLLs 默认构建中未定义，即默认禁用）。配置 Type=2 后若无任何提醒，先确认所用 `CetProductWizard.dll` 是否启用了该宏。
+
+- 仅全功能版（`Configs/ProductWizard.ini` 中 `Configure/Type=2`）启用，启动 3 秒后检查
+- 试用期 30 天，起始日期优先取 `LICENSE/license` 文件，否则回退注册表 `HKCU\Software\CetXiyuan\CetTools\FirstRunDate_<appName>`（提醒间隔键为 `LastReminderDate_<appName>`）
+- 剩余 15-30 天：每 3 天温和提醒一次（10 秒自动关闭）
+- 剩余 0-15 天：每次启动显示购买对话框（打开 `plugins/purchase.html` 渲染页）
+- 已过期：仍允许使用，每次启动显示强提醒（购买对话框）
 
 ### A.3 界面操作速查
 

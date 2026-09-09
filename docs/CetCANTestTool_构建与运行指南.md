@@ -1,6 +1,6 @@
 # CetCANTestTool 构建与运行指南
 
-> 版本: V3.5.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows
+> 版本: V3.6.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows
 
 ## 1. 环境要求
 
@@ -77,14 +77,20 @@ CetCANTestTool/
 │   │   └── includes.pri
 │   └── libs/                # 外部库
 │       ├── ControlCAN.lib
-│       └── ControlCAN.dll
+│       ├── ControlCAN.dll
+│       └── CetProductWizard.dll
 ├── CetCANTestTool-Release/  # 发布包
 │   ├── CetCANTestTool.exe
+│   ├── CetCommandLineTool.exe  # 许可维护辅助工具
+│   ├── CetProductWizard.dll
 │   ├── *.dll                # Qt 运行时
-│   ├── plugins/             # 功能插件
+│   ├── LICENSE/             # 授权文件目录
+│   ├── plugins/             # 功能插件 + purchase.html
 │   └── kerneldlls/          # 各型号 CAN 驱动
-└── CetCANTestTool-Setup/    # 安装包制作
+└── CetCANTestTool-Setup/    # 安装包制作（Inno Setup）
 ```
+
+> 注：项目还依赖外部 `CetToolDLLs/` 仓库（与本体同级目录，`.pro` 通过 `INCLUDEPATH` 引用），其中包含 `cettooldlls_hashes.h` 等头文件。构建前需确保该目录存在于 `../CetToolDLLs/`。
 
 ## 3. 依赖安装
 
@@ -326,11 +332,14 @@ C:\Qt\Tools\QtCreator\          <- IDE
 | `CetUpdatePlugin.dll` | 在线版本更新检测 | 弹出警告，无更新检测 |
 | `CetLogManagerPlugin.dll` | 日志管理窗口 | 构造时加载，缺失不警告但功能不可用 |
 | `CetProgressPlugin.dll` | 进度显示 | 静默失败，不影响主功能 |
+| `purchase.html` | 购买页面模板（试用提醒弹窗使用） | 试用购买页无法打开 |
+
+> 插件加载受 SHA256 完整性校验保护：DLL 被替换或损坏时会拒绝加载并提示。加载失败时会显示 `QPluginLoader` 的详细错误信息（如依赖库缺失），而不是简单报告"缺少插件"。
 
 ## 附录C：运行验证与首次启动
 
 **正常启动标志**：
-- 主窗口出现，标题栏显示 `CAN测试工具 V3.5.x ...`
+- 主窗口出现，标题栏显示 `CAN测试工具 V3.6.x ...`
 - 若插件已部署，启动后由 CetToolPluginContext 触发授权检测
 - 激活成功后 centralWidget 可用
 
@@ -350,10 +359,12 @@ C:\Qt\Tools\QtCreator\          <- IDE
 ```
 CetCANTestTool-Release/
 ├── CetCANTestTool.exe       <- 主程序
+├── CetCommandLineTool.exe   <- 许可维护辅助工具（每日清理旧许可文件）
 ├── ControlCAN.dll           <- 设备通信库
-├── CetProductWizard.dll     <- 产品向导组件
+├── CetProductWizard.dll     <- 产品向导组件（含完整性校验/试用提醒）
 ├── Qt5Core.dll              <- Qt 运行时
 ├── libgcc_s_dw2-1.dll       <- MinGW 运行时
+├── LICENSE/                 <- 授权文件（license）
 ├── kerneldlls/              <- 各型号设备内核驱动
 │   ├── CAN232.dll
 │   ├── CANETE.dll
@@ -361,5 +372,5 @@ CetCANTestTool-Release/
 │   └── ...
 ├── platforms/               <- Qt 平台插件
 ├── imageformats/            <- Qt 图像格式插件
-└── plugins/                 <- 功能插件（授权/升级/日志）
+└── plugins/                 <- 功能插件（授权/升级/日志/进度）+ purchase.html
 ```

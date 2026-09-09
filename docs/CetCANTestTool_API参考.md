@@ -1,6 +1,6 @@
 # CetCANTestTool API 参考
 
-> 版本: V3.5.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API
+> 版本: V3.6.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API
 
 ## 1. 全局宏定义
 
@@ -9,19 +9,26 @@
 ```cpp
 #define APP_NAME            "CetCANTestTool"
 #define VER_MAJOR           3
-#define VER_MINOR           5
+#define VER_MINOR           6
 #define VER_MICRO           0
 #define IS_RELEASE_VERSION  (0)     // 0=补丁版, 1=正式版
 #define PATCH_PACKET        "XXXX"  // 补丁包号（仅补丁版，每次发布更新）
-#define RELEASE_DATE        "(CXYQK5152.CCTT350.XXXX)"  // 日期编码
+#define RELEASE_DATE        "(CXYQK5152.CCTT360.XXXX)"  // 日期编码
 #define COMPANY_NAME        "CetXiyuan"
 
 // APP_VERSION 条件定义:
 #if (IS_RELEASE_VERSION > 0)
-#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)  // 正式版: "3.5.0"
+#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)  // 正式版: "3.6.0"
 #else
-#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO) "." PATCH_PACKET  // 补丁版: "3.5.0.XXXX"
+#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO) "." PATCH_PACKET  // 补丁版: "3.6.0.XXXX"
 #endif
+
+// 窗口标题版本（mainwindow.cpp）:
+// 正式版: "CAN测试工具 V3.6.0 (CXYQK5152.CCTT360.G832)"
+// 补丁版: "CAN测试工具 V3.6.0.8281 (CXYQK5152.CCTT360.G832) Patch-8281"
+
+// 产品名（用于插件注册）:
+#define PRODUCT_NAME  APP_NAME DIRECT_STRING(VER_MAJOR, VER_MINOR, 0)  // "CetCANTestTool360"
 
 // 版本比较
 #define VERSION_CHECK(major, minor, micro)  ((major<<16)|(minor<<8)|(micro<<0))
@@ -321,6 +328,7 @@ CetProgressInterface *progress()  const;
 - DLL SHA256 哈希预编译在 `cettooldlls_hashes.h`（由调用方编译进 exe）
 - `loadPlugin()` 加载前计算文件 SHA256，与预存值比对
 - 校验失败拒绝加载，防止 DLL 被恶意替换
+- 加载失败时通过 `QPluginLoader::errorString()` 输出详细错误（区分"插件缺失"与"依赖库缺失"），并通过 `errInfo` 参数返回给调用方
 
 ### 3.3 RecvThread
 

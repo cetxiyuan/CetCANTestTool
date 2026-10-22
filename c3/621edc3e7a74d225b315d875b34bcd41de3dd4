@@ -1,0 +1,14 @@
+CetCANTestTool-Release/plugins/CetPlugins.ini
+  h_3862d906f6c2ff 1-10,13-14
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c3621edc3e7a74d225b315d875b34bcd41de3dd4",
+  "prompts": {},
+  "humans": {
+    "h_3862d906f6c2ff": {
+      "author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

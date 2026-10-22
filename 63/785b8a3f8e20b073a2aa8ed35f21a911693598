@@ -1,0 +1,64 @@
+CAN_TestTool/CAN_TestTool.pro
+  h_3862d906f6c2ff 1-43
+CAN_TestTool/CAN_TestTool.pro.user
+  h_3862d906f6c2ff 1-314
+CAN_TestTool/filter/filter.pri
+  h_3862d906f6c2ff 1-8
+CAN_TestTool/filter/filterdialog.cpp
+  h_3862d906f6c2ff 1-234
+CAN_TestTool/filter/filterdialog.h
+  h_3862d906f6c2ff 1-38
+CAN_TestTool/filter/filterdialog.ui
+  h_3862d906f6c2ff 1-224
+CAN_TestTool/includes/ControlCAN.h
+  h_3862d906f6c2ff 1-193
+CAN_TestTool/includes/includes.pri
+  h_3862d906f6c2ff 1-2
+CAN_TestTool/main.cpp
+  h_3862d906f6c2ff 1-11
+CAN_TestTool/mainwindow/cetlicenseinterface.h
+  h_3862d906f6c2ff 1-24
+CAN_TestTool/mainwindow/cetupdateinterface.h
+  h_3862d906f6c2ff 1-18
+CAN_TestTool/mainwindow/mainwindow.cpp
+  h_3862d906f6c2ff 1-803
+CAN_TestTool/mainwindow/mainwindow.h
+  h_3862d906f6c2ff 1-91
+CAN_TestTool/mainwindow/mainwindow.pri
+  h_3862d906f6c2ff 1-9
+CAN_TestTool/mainwindow/mainwindow.ui
+  h_3862d906f6c2ff 1-1076
+CAN_TestTool/other/cetapp.rc
+  h_3862d906f6c2ff 1-38
+CAN_TestTool/other/version.h
+  h_3862d906f6c2ff 1-45
+CAN_TestTool/thread/recvthread.cpp
+  h_3862d906f6c2ff 1-61
+CAN_TestTool/thread/recvthread.h
+  h_3862d906f6c2ff 1-32
+CAN_TestTool/thread/sendthread.cpp
+  h_3862d906f6c2ff 1-84
+CAN_TestTool/thread/sendthread.h
+  h_3862d906f6c2ff 1-46
+CAN_TestTool/thread/thread.pri
+  h_3862d906f6c2ff 1-7
+CAN_TestTool/trigger/trigger.pri
+  h_3862d906f6c2ff 1-8
+CAN_TestTool/trigger/triggerdialog.cpp
+  h_3862d906f6c2ff 1-455
+CAN_TestTool/trigger/triggerdialog.h
+  h_3862d906f6c2ff 1-48
+CAN_TestTool/trigger/triggerdialog.ui
+  h_3862d906f6c2ff 1-573
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "63785b8a3f8e20b073a2aa8ed35f21a911693598",
+  "prompts": {},
+  "humans": {
+    "h_3862d906f6c2ff": {
+      "author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

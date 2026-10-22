@@ -1,0 +1,23 @@
+CetCANTestTool/CetCANTestTool.pro
+  s_b6d28002f7cca6::t_a42169a7b528fe 7,11,27-28
+CetCANTestTool/mainwindow/mainwindow.cpp
+  s_b6d28002f7cca6::t_63495ce2d3d984 13,15,19-22,24-25,179-184,190,272,282-285,291,294,315,317-319,321-322,325-327,329-332,334-340,342-351,353-354,356-357,459,462,465,468-470,733
+CetCANTestTool/mainwindow/mainwindow.h
+  s_b6d28002f7cca6::t_90c5e45ad435de 9-10,13,30,55,62,67-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "175b0ff7966e908b6af880d421b1d1ea94600400",
+  "prompts": {},
+  "sessions": {
+    "s_b6d28002f7cca6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30163b75-cc15-420b-bde3-6afc476fe3a5",
+        "model": "unknown"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

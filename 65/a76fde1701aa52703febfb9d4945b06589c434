@@ -1,0 +1,36 @@
+docs/用户使用手册.html
+  s_1f0493d7b2c6de::t_4a84fd6c67a33f 139
+  s_1f0493d7b2c6de::t_0d2c4563f2c896 426,442
+  s_1f0493d7b2c6de::t_2e8409ada57b09 275
+  s_1f0493d7b2c6de::t_e1c50c5fd91a3b 173-174,180-181
+  s_1f0493d7b2c6de::t_867dae0ea443bd 391
+  s_1f0493d7b2c6de::t_2f2abd48f8d697 1-138,140-172,175-179,182-246,248-274,276-390,392-425,427-441,443-449
+  s_1f0493d7b2c6de::t_a4a63b2d91bef4 247
+docs/开发环境搭建指南.html
+  s_1f0493d7b2c6de::t_e76364d0c0f6b0 376,392
+  s_1f0493d7b2c6de::t_7218872212ea9d 241
+  s_1f0493d7b2c6de::t_ef39fb2048c7ed 139
+  s_1f0493d7b2c6de::t_2ed8e81c305aee 227
+  s_1f0493d7b2c6de::t_32001f93a256d5 1-138,140-226,228-240,242-245,247-375,377-391,393-399
+  s_1f0493d7b2c6de::t_3bc7464b39e972 246
+docs/软件架构和功能模块说明.html
+  s_1f0493d7b2c6de::t_fbb15a5c1c5e72 489,505
+  s_1f0493d7b2c6de::t_c06a13d4709bd7 139
+  s_1f0493d7b2c6de::t_fb4e500dec9ea7 1-138,140-488,490-504,506-512
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "65a76fde1701aa52703febfb9d4945b06589c434",
+  "prompts": {},
+  "sessions": {
+    "s_1f0493d7b2c6de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9a98868e-25d3-4524-9f89-ea5ee7431938",
+        "model": "claude-sonnet-4.6"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

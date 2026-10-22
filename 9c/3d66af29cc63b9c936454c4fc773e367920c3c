@@ -1,0 +1,21 @@
+CetCANTestTool/CetCANTestTool.pro
+  s_b6d28002f7cca6::t_6857f0c8577151 43
+CetCANTestTool/mainwindow/mainwindow.cpp
+  s_b6d28002f7cca6::t_a04b10e8455396 298
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9c3d66af29cc63b9c936454c4fc773e367920c3c",
+  "prompts": {},
+  "sessions": {
+    "s_b6d28002f7cca6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30163b75-cc15-420b-bde3-6afc476fe3a5",
+        "model": "unknown"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

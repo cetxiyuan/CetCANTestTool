@@ -1,0 +1,18 @@
+CetCANTestTool-Release/plugins/purchase.html
+  h_3862d906f6c2ff 1-365
+CetCANTestTool-Setup/CetCANTestTool.iss
+  h_3862d906f6c2ff 5,11
+CetCANTestTool/version.h
+  h_3862d906f6c2ff 5,14,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "c2db2f06b4b216f546d92d31477d725fb3855346",
+  "prompts": {},
+  "humans": {
+    "h_3862d906f6c2ff": {
+      "author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+CetCANTestTool-Release/LICENSE/license
+  s_cf570b0dc985a7::t_9ccb9a417f35e8 1-3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "eabb0630600b5615368cd666029bc25f99c08b50",
+  "prompts": {},
+  "sessions": {
+    "s_cf570b0dc985a7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "359035c7-5584-42b0-8596-60e3e0577209",
+        "model": "deepseek-v4-1-flash-260910"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

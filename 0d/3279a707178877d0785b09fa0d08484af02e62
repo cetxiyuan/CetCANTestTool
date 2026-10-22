@@ -1,0 +1,14 @@
+CetCANTestTool/version.h
+  h_3862d906f6c2ff 12-13,26,29,60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0d3279a707178877d0785b09fa0d08484af02e62",
+  "prompts": {},
+  "humans": {
+    "h_3862d906f6c2ff": {
+      "author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

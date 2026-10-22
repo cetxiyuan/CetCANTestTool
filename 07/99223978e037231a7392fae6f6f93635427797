@@ -1,0 +1,26 @@
+docs/开发环境搭建指南.md
+  s_1f0493d7b2c6de::t_27125651314e8e 91
+  s_1f0493d7b2c6de::t_74e4d863280889 74
+  s_1f0493d7b2c6de::t_91aa230db868bc 95
+docs/用户使用手册.md
+  s_1f0493d7b2c6de::t_70b2027d828b35 115
+  s_1f0493d7b2c6de::t_472c99cbf1733e 90
+  s_1f0493d7b2c6de::t_20b246ea4ad595 28-29,35-36
+  s_1f0493d7b2c6de::t_99f1c8b6cc69e3 204
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0799223978e037231a7392fae6f6f93635427797",
+  "prompts": {},
+  "sessions": {
+    "s_1f0493d7b2c6de": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9a98868e-25d3-4524-9f89-ea5ee7431938",
+        "model": "claude-sonnet-4.6"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

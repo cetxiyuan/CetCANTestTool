@@ -1,0 +1,18 @@
+CetCANTestTool-Setup/CetCANTestTool.iss
+  h_3862d906f6c2ff 5
+CetCANTestTool/mainwindow/cetupdateinterface.h
+  h_3862d906f6c2ff 13,15
+CetCANTestTool/mainwindow/productwizard.h
+  h_3862d906f6c2ff 13,15,18,25-27,53-55,71-74,78-79
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a0e1a4d8b515f680e804a80ecf9220b4bf5724a3",
+  "prompts": {},
+  "humans": {
+    "h_3862d906f6c2ff": {
+      "author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+.gitignore
+  h_3862d906f6c2ff 1
+CetCANTestTool/CMakeLists.txt
+  h_3862d906f6c2ff 1-90
+CetCANTestTool/version.h
+  h_3862d906f6c2ff 14,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "4a5cef2b20d4e4d6ec437841b60116793ac3db32",
+  "prompts": {},
+  "humans": {
+    "h_3862d906f6c2ff": {
+      "author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

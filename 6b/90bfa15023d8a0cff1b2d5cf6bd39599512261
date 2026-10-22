@@ -1,0 +1,29 @@
+CetCANTestTool-Release/LICENSE/license
+  s_cf570b0dc985a7::t_404871e5da5a47 1-3
+CetCANTestTool/mainwindow/mainwindow.cpp
+  s_b6d28002f7cca6::t_d7b80d4b765d3b 14,374-376
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "6b90bfa15023d8a0cff1b2d5cf6bd39599512261",
+  "prompts": {},
+  "sessions": {
+    "s_b6d28002f7cca6": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "30163b75-cc15-420b-bde3-6afc476fe3a5",
+        "model": "unknown"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    },
+    "s_cf570b0dc985a7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "359035c7-5584-42b0-8596-60e3e0577209",
+        "model": "deepseek-v4-1-flash-260910"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

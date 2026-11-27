@@ -1,6 +1,6 @@
 # CetCANTestTool 构建与运行指南
 
-> 版本: V3.6.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows
+> 版本: V3.7.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows
 
 ## 1. 环境要求
 
@@ -77,7 +77,6 @@ CetCANTestTool/
 │   │   └── includes.pri
 │   └── libs/                # 外部库
 │       ├── ControlCAN.lib
-│       ├── ControlCAN.dll
 │       └── CetProductWizard.dll
 ├── CetCANTestTool-Release/  # 发布包
 │   ├── CetCANTestTool.exe
@@ -99,7 +98,8 @@ CetCANTestTool/
 本项目使用以下 Qt 模块：
 
 ```pro
-QT += core gui network widgets
+QT += core gui network
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 ```
 
 Qt 5.15.2 MinGW 安装包默认包含这些模块，无需额外安装。
@@ -339,7 +339,7 @@ C:\Qt\Tools\QtCreator\          <- IDE
 ## 附录C：运行验证与首次启动
 
 **正常启动标志**：
-- 主窗口出现，标题栏显示 `CAN测试工具 V3.6.x ...`
+- 主窗口出现，标题栏显示 `CAN测试工具 V3.7.x ...`
 - 若插件已部署，启动后由 CetToolPluginContext 触发授权检测
 - 激活成功后 centralWidget 可用
 

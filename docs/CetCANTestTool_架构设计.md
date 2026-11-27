@@ -1,6 +1,6 @@
 # CetCANTestTool 架构设计
 
-> 版本: V3.6.0 | 基于 Qt 5.15.2 (MinGW, 32-bit) | Windows
+> 版本: V3.7.0 | 基于 Qt 5.15.2 (MinGW, 32-bit) | Windows
 
 ## 1. 整体架构概览
 
@@ -87,7 +87,7 @@ MainWindow::slotSendDataButton()
 
 ### 2.3 过滤模块（filter）
 
-- **FilterDialog**：CAN ID 过滤设置对话框，支持"不接受/仅接收"两种过滤模式，过滤规则可导入导出（`.filter` 文件）
+- **FilterDialog**：CAN ID 过滤设置对话框，支持"不接受/仅接收"两种过滤模式，过滤规则可导入导出（`.filter` 文件，CSV 格式）
 
 ### 2.4 触发模块（trigger）
 
@@ -134,6 +134,7 @@ MainWindow::slotSendDataButton()
 | `void slotClearInfoButton()` | 清空报文列表视图 |
 | `void slotSendTextChanged(const QString &text)` | 发送数据输入变化时自动计算 DLC |
 | `void slotThreadMessage(const QString &message)` | 线程错误消息弹窗 |
+| `void slotStyleActions(QAction *action)` | 切换界面样式（`QStyleFactory`） |
 
 **关键成员**:
 
@@ -290,6 +291,21 @@ struct SEND_DATA_T {
 #define TRIGGERSET_PATH "./USER_FILE/triggerset.csv"  // 触发规则持久化路径
 ```
 
+**公共槽**:
+
+| 槽 | 说明 |
+|----|------|
+| `void slotCurrentMode(int index)` | 切换触发模式 |
+| `void slotBoxButton(QAbstractButton *button)` | 处理 OK/Cancel 按钮 |
+| `void slotExportButton()` | 导出触发规则为 CSV |
+| `void slotImportButton()` | 从 CSV 导入触发规则 |
+| `void slotAdditionButton()` | 添加一条触发规则（最多 100 行） |
+| `void slotUpdateButton()` | 更新当前选中行的规则 |
+| `void slotDeleteButton()` | 删除当前选中行的规则 |
+| `void slotCondDataTextChanged(const QString &text)` | 条件数据变化时自动计算 DLC |
+| `void slotTrigDataTextChanged(const QString &text)` | 触发数据变化时自动计算 DLC |
+| `void slotCellDoubleClicked(int row)` | 双击行回填编辑控件 |
+
 ## 4. 关键数据流
 
 ### 4.1 接收数据流
@@ -360,7 +376,8 @@ SendThread::run()
 ### 5.2 Qt 模块
 
 ```pro
-QT += core gui network widgets
+QT += core gui network
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 ```
 
 | 模块 | 用途 |
@@ -510,7 +527,7 @@ enum ActivateResult {
 
 ## 附录C：版本号编码规则
 
-当前版本: V3.6.0
+当前版本: V3.7.0
 
 版本号编码格式（`RELEASE_DATE` 宏）：
 
@@ -526,8 +543,8 @@ enum ActivateResult {
 | `IS_RELEASE_VERSION` | 1=正式版, 0=补丁版 |
 | `VER_MAJOR/MINOR/MICRO` | 主/次/小版本号 |
 | `PATCH_PACKET` | 补丁包号（仅补丁版追加，每次发布更新） |
-| `APP_VERSION` | 最终版本字符串（正式版 `V3.6.0`，补丁版 `V3.6.0.XXXX`） |
-| `RELEASE_DATE` | `(CXYQK5152.CCTT360.XXXX)`（每次发布更新日期编码） |
+| `APP_VERSION` | 最终版本字符串（正式版 `V3.7.0`，补丁版 `V3.7.0.XXXX`） |
+| `RELEASE_DATE` | `(CXYQK5152.CCTT370.GA32)`（每次发布更新日期编码） |
 
 ## 附录D：支持的设备型号（当前启用）
 

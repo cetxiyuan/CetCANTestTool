@@ -13,11 +13,11 @@
 #define VER_MINOR               7   /* 次版本号 */
 #define VER_MICRO               0   /* 小版本号 */
 
-/* 正式版发布日期 
- * (CXYQK5152.CCTT260.EB17) 的含义：
+/* 正式版发布日期
+ * (CXYQK5152.CCTT370.GA32) 的含义：
     CXYQK5152: CetXiyuan QT Kernel 5.15.2
-    CCTT260: CetCANTestTool 260
-    G631: G(26年, A-20年)6(6月 A-10月 B-11月 C-12月)31(24日 31-6(月)=25)
+    CCTT370: CetCANTestTool 版本序号 370 (V3.7.0)
+    GA32: 年月日编码 (G=2026年, A/B/C=10/11/12月, 32=日编码)
 */
 #define RELEASE_DATE            "(CXYQK5152.CCTT370.GA32)" // "(2026-10-22)"
 

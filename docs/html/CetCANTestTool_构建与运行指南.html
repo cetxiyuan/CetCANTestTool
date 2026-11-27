@@ -223,7 +223,7 @@ body {
   <div id="doc-content">
 <h1 id="cetcantesttool">CetCANTestTool 构建与运行指南</h1>
 <blockquote>
-<p>版本: V3.6.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows</p>
+<p>版本: V3.7.0 | Qt 5.15.2 (MinGW, 32-bit) | Windows</p>
 </blockquote>
 <h2 id="1">1. 环境要求</h2>
 <table>
@@ -317,7 +317,6 @@ git<span class="w"> </span>clone<span class="w"> </span>&lt;repository-url&gt;
 │   │   └── includes.pri
 │   └── libs/                # 外部库
 │       ├── ControlCAN.lib
-│       ├── ControlCAN.dll
 │       └── CetProductWizard.dll
 ├── CetCANTestTool-Release/  # 发布包
 │   ├── CetCANTestTool.exe
@@ -336,7 +335,8 @@ git<span class="w"> </span>clone<span class="w"> </span>&lt;repository-url&gt;
 <h2 id="3">3. 依赖安装</h2>
 <h3 id="31-qt">3.1 Qt 模块</h3>
 <p>本项目使用以下 Qt 模块：</p>
-<div><pre><span></span><code>QT += core gui network widgets
+<div><pre><span></span><code>QT += core gui network
+greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 </code></pre></div>
 
 <p>Qt 5.15.2 MinGW 安装包默认包含这些模块，无需额外安装。</p>
@@ -630,7 +630,7 @@ C:\Qt\Tools\QtCreator\          &lt;- IDE
 </blockquote>
 <h2 id="c">附录C：运行验证与首次启动</h2>
 <p><strong>正常启动标志</strong>：<br />
-- 主窗口出现，标题栏显示 <code>CAN测试工具 V3.6.x ...</code><br />
+- 主窗口出现，标题栏显示 <code>CAN测试工具 V3.7.x ...</code><br />
 - 若插件已部署，启动后由 CetToolPluginContext 触发授权检测<br />
 - 激活成功后 centralWidget 可用</p>
 <p><strong>启动故障排查</strong>：</p>

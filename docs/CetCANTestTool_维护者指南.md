@@ -1,6 +1,6 @@
 # CetCANTestTool 维护者指南
 
-> 版本: V3.6.0 | 维护者: CetXiyuan
+> 版本: V3.7.0 | 维护者: CetXiyuan
 
 ## 1. 代码风格规范
 
@@ -104,16 +104,16 @@ master (或 main) —— 稳定发布分支
 
 ```cpp
 #define VER_MAJOR      3   // 主版本号（大功能变更）
-#define VER_MINOR      6   // 次版本号（小功能/改进）
+#define VER_MINOR      7   // 次版本号（小功能/改进）
 #define VER_MICRO      0   // 修订号（Bug 修复）
 #define IS_RELEASE_VERSION (1)   // 1=正式版, 0=补丁版
 #define PATCH_PACKET   ""        // 补丁包号（仅补丁版有效，正式版为空）
-#define RELEASE_DATE   "(CXYQK5152.CCTT360.XXXX)"  // 每次发布更新日期编码
+#define RELEASE_DATE   "(CXYQK5152.CCTT370.GA32)"  // 每次发布更新日期编码
 ```
 
 **版本号规则**:
-- `IS_RELEASE_VERSION = 1` → 正式版，版本号 `V3.6.0`
-- `IS_RELEASE_VERSION = 0` → 补丁版，版本号 `V3.6.0.XXXX`（XXXX 为补丁包号）
+- `IS_RELEASE_VERSION = 1` → 正式版，版本号 `V3.7.0`
+- `IS_RELEASE_VERSION = 0` → 补丁版，版本号 `V3.7.0.XXXX`（XXXX 为补丁包号）
 
 ## 3. 测试方法
 
@@ -242,10 +242,10 @@ windeployqt CetCANTestTool.exe --no-compiler-runtime
 
 ```bash
 # 创建发布标签
-git tag -a v3.6.0 -m "发布正式版 V3.6.0"
+git tag -a v3.7.0 -m "发布正式版 V3.7.0"
 
 # 推送标签
-git push origin v3.6.0
+git push origin v3.7.0
 ```
 
 ### 5.5 安装包制作

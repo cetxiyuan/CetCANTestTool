@@ -1,6 +1,6 @@
 # CetCANTestTool API 参考
 
-> 版本: V3.6.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API
+> 版本: V3.7.0 | Qt 5.15.2 (MinGW, 32-bit) | ControlCAN API
 
 ## 1. 全局宏定义
 
@@ -9,26 +9,26 @@
 ```cpp
 #define APP_NAME            "CetCANTestTool"
 #define VER_MAJOR           3
-#define VER_MINOR           6
+#define VER_MINOR           7
 #define VER_MICRO           0
-#define IS_RELEASE_VERSION  (0)     // 0=补丁版, 1=正式版
+#define IS_RELEASE_VERSION  (1)     // 0=补丁版, 1=正式版
 #define PATCH_PACKET        "XXXX"  // 补丁包号（仅补丁版，每次发布更新）
-#define RELEASE_DATE        "(CXYQK5152.CCTT360.XXXX)"  // 日期编码
+#define RELEASE_DATE        "(CXYQK5152.CCTT370.GA32)"  // 日期编码
 #define COMPANY_NAME        "CetXiyuan"
 
 // APP_VERSION 条件定义:
 #if (IS_RELEASE_VERSION > 0)
-#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)  // 正式版: "3.6.0"
+#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO)  // 正式版: "3.7.0"
 #else
-#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO) "." PATCH_PACKET  // 补丁版: "3.6.0.XXXX"
+#define APP_VERSION  VERSION_STRING(VER_MAJOR, VER_MINOR, VER_MICRO) "." PATCH_PACKET  // 补丁版: "3.7.0.XXXX"
 #endif
 
 // 窗口标题版本（mainwindow.cpp）:
-// 正式版: "CAN测试工具 V3.6.0 (CXYQK5152.CCTT360.G832)"
-// 补丁版: "CAN测试工具 V3.6.0.8281 (CXYQK5152.CCTT360.G832) Patch-8281"
+// 正式版: "CAN测试工具 V3.7.0 (CXYQK5152.CCTT370.GA32)"
+// 补丁版: "CAN测试工具 V3.7.0.8281 (CXYQK5152.CCTT370.GA32) Patch-8281"
 
 // 产品名（用于插件注册）:
-#define PRODUCT_NAME  APP_NAME DIRECT_STRING(VER_MAJOR, VER_MINOR, 0)  // "CetCANTestTool360"
+#define PRODUCT_NAME  APP_NAME DIRECT_STRING(VER_MAJOR, VER_MINOR, 0)  // "CetCANTestTool370"
 
 // 版本比较
 #define VERSION_CHECK(major, minor, micro)  ((major<<16)|(minor<<8)|(micro<<0))

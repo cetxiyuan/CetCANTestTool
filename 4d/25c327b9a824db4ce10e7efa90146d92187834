@@ -1,0 +1,21 @@
+CetCANTestTool/CetCANTestTool.pro
+  s_aea023143e7698::t_49ab03388084cd 27
+CetCANTestTool/CMakeLists.txt
+  s_aea023143e7698::t_8b10cd2f4a82af 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "4d25c327b9a824db4ce10e7efa90146d92187834",
+  "prompts": {},
+  "sessions": {
+    "s_aea023143e7698": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "36f08348-af24-4a1b-997a-349682e06ad4",
+        "model": "deepseek-v4.1-flash-1214"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

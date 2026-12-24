@@ -1,0 +1,31 @@
+CetCANTestTool-Release/LICENSE/license
+  s_aea023143e7698::t_707fa80acd51b0 2-4,6
+CetCANTestTool-Setup/CetCANTestTool.iss
+  s_aea023143e7698::t_bdc1d2f1b22124 5
+CetCANTestTool/version.h
+  s_e3102711e5be57::t_27fea25ddb00ae 13,22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "d5fa3fcf40637db6d0ef9d97125c0bb845bc8d8a",
+  "prompts": {},
+  "sessions": {
+    "s_aea023143e7698": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "36f08348-af24-4a1b-997a-349682e06ad4",
+        "model": "deepseek-v4.1-flash-1214"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    },
+    "s_e3102711e5be57": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f1aa19e0-c3d3-476e-ba71-f62e3f4dd6cb",
+        "model": "deepseek-v4.1-flash-1214"
+      },
+      "human_author": "cetxiyuan <zhengjianyu@yaxon.com>"
+    }
+  }
+}

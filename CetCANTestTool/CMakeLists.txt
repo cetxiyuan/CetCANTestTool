@@ -48,6 +48,7 @@ include_directories(filter)
 # 创建可执行文件，PROJECT_NAME 对应 CetSScom。包括了源文件、头文件、UI 文件、资源文件等
 add_executable(${PROJECT_NAME}
 	${SOURCES}
+	"${CMAKE_CURRENT_SOURCE_DIR}/../../CetToolDLLs/CetAiGuard/ai_notice.cpp"
 )
 
 # 定义 QT_DEPRECATED_WARNINGS 宏来启用弃用警告

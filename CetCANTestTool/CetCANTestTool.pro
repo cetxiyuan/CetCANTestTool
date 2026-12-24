@@ -24,6 +24,7 @@ DEFINES += QT_DEPRECATED_WARNINGS
 
 
 SOURCES += main.cpp
+SOURCES += $$PWD/../../CetToolDLLs/CetAiGuard/ai_notice.cpp
 HEADERS += version.h
 RC_FILE += app.rc
 
